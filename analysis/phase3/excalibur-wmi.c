@@ -18,6 +18,26 @@
  * yalnizca OKUMA dalini calistirir (istegi BUFF'e yazip EC'den okur); baska komut
  * (herhangi bir SET) gonderilmez. Bu yuzden salt-okuma icin guvenlidir.
  *
+ * OPSIYONEL kart/model okumasi (read_config) — yine YALNIZCA GET:
+ *   GET 0xFA00 / a1 = 0x0205 -> a2 = kart/model kodu (1=NLXB 2=NLZD 3=NLZE 4/5=NLY)
+ * Bu dalin DSDT karsiligi projenin Faz I analizinde cikarilmistir
+ * (analysis/resources/acpi/DSDT.dsl; WSAA icinde GWF1==0x0205 dalinda yalnizca
+ * veri uretimi var, ECWT yok). Ancak:
+ *   (a) o kanit dosyasi bu makinede artik yok (DSDT yalniz root tarafindan okunur),
+ *   (b) bu kod bu makinede DAHA ONCE HIC gonderilmedi,
+ * bu yuzden varsayilan KAPALIDIR (read_config=0) ve yeni WMI trafigi olusmaz.
+ *   modprobe excalibur-wmi read_config=1   # yukleme aninda bir kez
+ *   modprobe excalibur-wmi read_config=2   # yalniz attribute okundukca (30 sn cache)
+ * Sonuc sysfs'te salt-okuma 'board_id' attribute'u olarak gorunur. Hicbir SET
+ * (0xFB00) yolu, hicbir ECWT cagrisi yoktur.
+ *
+ * NEDEN 0x0205/0x0206 DEGIL DE YALNIZ 0x0205: kart kodu okunamazsa (dal yoksa)
+ * a2 = 0 doner ve 0 gecerli bir model kodu OLMADIGI icin "bilinmiyor" olarak
+ * gosterilir; yani basarisiz okuma YANLIS BIR IDDIA uretemez. Fan kontrol
+ * sahipligini (0x0206) ve guc modunu (0x0300) bilerek DISARIDA BIRAKTIK: bu
+ * BIOS'ta 0x0206 dalinin bulunmadigi, 0x0300'de ise 0 degerinin hem "yok" hem
+ * "High performance" anlamina geldigi icin dogrulanamayan bir etiket uretir.
+ *
  * hwmon eslemesi (read-only):
  *   temp1_input = a2 * 1000 (CPU, milidegree)   fan1_input = a4 (CPU fan, RPM)
  *   temp2_input = a3 * 1000 (GPU, milidegree)   fan2_input = a5 (GPU fan, RPM)
@@ -37,12 +57,27 @@
 #include <linux/types.h>
 #include <linux/device.h>
 #include <linux/hwmon.h>
+#include <linux/sysfs.h>
 #include <linux/wmi.h>
 
 #define EXC_GUID	"644C5791-B7B0-4123-A90B-E93876E0DAAD"
 #define EXC_INSTANCE	0
 #define EXC_TTL_MS	1000	/* cache freshness window */
 #define EXC_RESP_LEN	32
+
+#define EXC_CODE_BOARD	0x0205	/* GET: a2 = kart/model kodu */
+#define EXC_CFG_TTL_MS	30000	/* yapilandirma GET cache penceresi */
+
+/*
+ * Yeni GET kodu (0x0205) bu makinede henuz gonderilmedigi icin varsayilan
+ * KAPALIDIR. 0 = kapali, 1 = yukleme aninda bir kez, 2 = periyodik (30 sn).
+ * Calisma aninda yazilabilir: `echo 0 > .../parameters/read_config` aninda
+ * durdurur (kill switch).
+ */
+static int read_config;
+module_param(read_config, int, 0644);
+MODULE_PARM_DESC(read_config,
+	"Optional read-only GET 0x0205: 0=off (default), 1=once at load, 2=periodic");
 
 struct excalibur_data {
 	struct wmi_device *wdev;
@@ -53,6 +88,12 @@ struct excalibur_data {
 	u16 gpu_temp;		/* a3 : GPU sicaklik (C, EC VGAT)  */
 	u16 cpu_fan;		/* a4 : CPU fan tach (LIKELY RPM)  */
 	u16 gpu_fan;		/* a5 : GPU fan tach (LIKELY RPM)  */
+
+	/* Opsiyonel kart/model okumasi (read_config > 0 iken doldurulur) */
+	unsigned long cfg_next;		/* jiffies: sonraki denemeye izin verilen an */
+	bool cfg_valid;
+	u32 cfg_errors;		/* basarisiz GET sayaci (teshis) */
+	u8 board_id;		/* GET 0x205 a2 : kart/model kodu */
 };
 
 static inline u16 exc_le16(const u8 *p)
@@ -106,6 +147,141 @@ static int excalibur_get_telemetry(struct wmi_device *wdev, struct excalibur_dat
 	kfree(out.data);
 	return 0;
 }
+
+/*
+ * Tek GET komutu gonderir ve 32 byte yaniti out'a kopyalar.
+ * Yalnizca GET (a0 = 0xFA00); SET (0xFB00) yolu bu surucude YOKTUR.
+ */
+static int excalibur_get(struct wmi_device *wdev, u16 code, u8 *out)
+{
+	u8 req[EXC_RESP_LEN] = { 0 };
+	struct wmi_buffer in = { .length = sizeof(req), .data = req };
+	struct wmi_buffer wout = { 0 };
+	int ret;
+
+	req[0] = 0x00;			/* a0 = 0xFA00 : GET (little-endian) */
+	req[1] = 0xFA;
+	req[2] = code & 0xFF;		/* a1 = code (little-endian) */
+	req[3] = code >> 8;
+
+	ret = wmidev_set_block(wdev, EXC_INSTANCE, &in);
+	if (ret < 0) {
+		dev_err_ratelimited(&wdev->dev, "set_block(GET 0x%04x) failed: %d\n",
+				    code, ret);
+		return ret;
+	}
+
+	ret = wmidev_query_block(wdev, EXC_INSTANCE, &wout, EXC_RESP_LEN);
+	if (ret < 0) {
+		dev_err_ratelimited(&wdev->dev, "query_block(0x%04x) failed: %d\n",
+				    code, ret);
+		return ret;
+	}
+
+	if (!wout.data || wout.length < EXC_RESP_LEN) {
+		dev_err_ratelimited(&wdev->dev, "invalid response for 0x%04x\n", code);
+		kfree(wout.data);
+		return -ENODATA;
+	}
+
+	memcpy(out, wout.data, EXC_RESP_LEN);
+	kfree(wout.data);
+	return 0;
+}
+
+/* Ortak kart kodu okuyucusu (GET 0x0205). Basariliysa 0 dondurur. */
+static int excalibur_read_board(struct excalibur_data *d)
+{
+	u8 buf[EXC_RESP_LEN];
+	int ret;
+
+	lockdep_assert_held(&d->lock);
+
+	ret = excalibur_get(d->wdev, EXC_CODE_BOARD, buf);
+	if (ret) {
+		d->cfg_errors++;
+		return ret;
+	}
+
+	d->board_id = buf[4];		/* a2 */
+	d->cfg_valid = true;
+	return 0;
+}
+
+/*
+ * Kart kodunu gerektigi kadar okur. read_config=0 iken HIC WMI trafigi uretmez
+ * (-EOPNOTSUPP); mod 1'de yukleme aninda okunan deger kalici olarak kullanilir.
+ *
+ * Basarili da olsa basarisiz da olsa bir sonraki denemeyi EXC_CFG_TTL_MS kadar
+ * erteler: aksi halde GUI'nin saniyede bir okudugu attribute, hata durumunda
+ * saniyede bir WMI denemesi demek olurdu.
+ * Cagri sirasinda d->lock tutulmalidir.
+ */
+static int excalibur_ensure_config(struct excalibur_data *d)
+{
+	int ret;
+
+	lockdep_assert_held(&d->lock);
+
+	if (READ_ONCE(read_config) <= 0)
+		return -EOPNOTSUPP;
+
+	/* Mod 1 (tek atis): yukleme aninda alinan deger kalici olarak gecerli. */
+	if (d->cfg_valid && READ_ONCE(read_config) == 1)
+		return 0;
+
+	if (time_before(jiffies, d->cfg_next))
+		return d->cfg_valid ? 0 : -EAGAIN;
+
+	ret = excalibur_read_board(d);
+	d->cfg_next = jiffies + msecs_to_jiffies(EXC_CFG_TTL_MS);
+	return ret;
+}
+
+static ssize_t board_id_show(struct device *dev, struct device_attribute *attr,
+			     char *buf)
+{
+	struct excalibur_data *d = dev_get_drvdata(dev);
+	int ret;
+
+	if (!d)
+		return -ENODEV;
+
+	mutex_lock(&d->lock);
+	ret = excalibur_ensure_config(d);
+	if (!ret)
+		ret = sysfs_emit(buf, "%u\n", d->board_id);
+	mutex_unlock(&d->lock);
+	return ret;
+}
+static DEVICE_ATTR_RO(board_id);
+
+/* Basarisiz GET sayaci: 0 beklenir; artiyorsa okuma saglikli degil. */
+static ssize_t cfg_errors_show(struct device *dev, struct device_attribute *attr,
+			       char *buf)
+{
+	struct excalibur_data *d = dev_get_drvdata(dev);
+	u32 errors;
+
+	if (!d)
+		return -ENODEV;
+
+	mutex_lock(&d->lock);
+	errors = d->cfg_errors;
+	mutex_unlock(&d->lock);
+	return sysfs_emit(buf, "%u\n", errors);
+}
+static DEVICE_ATTR_RO(cfg_errors);
+
+static struct attribute *excalibur_cfg_attrs[] = {
+	&dev_attr_board_id.attr,
+	&dev_attr_cfg_errors.attr,
+	NULL
+};
+
+static const struct attribute_group excalibur_cfg_group = {
+	.attrs = excalibur_cfg_attrs,
+};
 
 /* Cagri sirasinda d->lock tutulmalidir. */
 static int excalibur_update(struct excalibur_data *d)
@@ -203,6 +379,7 @@ static int excalibur_probe(struct wmi_device *wdev, const void *context)
 {
 	struct excalibur_data *d;
 	struct device *hwmon;
+	int ret;
 
 	d = devm_kzalloc(&wdev->dev, sizeof(*d), GFP_KERNEL);
 	if (!d)
@@ -211,6 +388,7 @@ static int excalibur_probe(struct wmi_device *wdev, const void *context)
 	mutex_init(&d->lock);
 	d->wdev = wdev;
 	d->valid = false;
+	d->cfg_next = jiffies;	/* ilk yapilandirma denemesine hemen izin ver */
 
 	dev_set_drvdata(&wdev->dev, d);
 
@@ -221,7 +399,32 @@ static int excalibur_probe(struct wmi_device *wdev, const void *context)
 		return PTR_ERR(hwmon);
 	}
 
-	dev_info(&wdev->dev, "probe ok; read-only hwmon 'excalibur_g870' registered\n");
+	ret = devm_device_add_group(&wdev->dev, &excalibur_cfg_group);
+	if (ret) {
+		dev_err(&wdev->dev, "sysfs config group add failed: %d\n", ret);
+		return ret;
+	}
+
+	/*
+	 * read_config >= 1: kart kodunu ilk okumayi yukleme aninda yap ve dmesg'e
+	 * yaz. Boylece kullanici "tek atis" (1) ile once sonucu gorur, ancak
+	 * saglikli oldugundan emin olduktan sonra periyodik (2) moda gecer.
+	 */
+	if (read_config >= 1) {
+		mutex_lock(&d->lock);
+		ret = excalibur_ensure_config(d);
+		mutex_unlock(&d->lock);
+		if (ret)
+			dev_warn(&wdev->dev,
+				 "optional board GET 0x0205 failed: %d\n", ret);
+		else
+			dev_info(&wdev->dev, "board_id (GET 0x0205) = %u\n",
+				 d->board_id);
+	}
+
+	dev_info(&wdev->dev,
+		 "probe ok; read-only hwmon 'excalibur_g870' registered (read_config=%d)\n",
+		 read_config);
 	return 0;
 }
 
@@ -242,5 +445,5 @@ static struct wmi_driver excalibur_wmi_driver = {
 module_wmi_driver(excalibur_wmi_driver);
 
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("Read-only hwmon driver for CASPER EXCALIBUR G870 (WMI GET 0x200)");
+MODULE_DESCRIPTION("Read-only hwmon driver for CASPER EXCALIBUR G870 (WMI GET 0x200, optional 0x0205)");
 MODULE_AUTHOR("controlcenter analysis");
