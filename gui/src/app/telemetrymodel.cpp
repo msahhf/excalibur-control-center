@@ -28,7 +28,8 @@ bool sameSnapshot(const TelemetrySnapshot &a, const TelemetrySnapshot &b)
            && a.cpuFanRpm == b.cpuFanRpm && a.gpuFanRpm == b.gpuFanRpm
            && a.driverName == b.driverName && a.hwmonPath == b.hwmonPath
            && a.cpuLabel == b.cpuLabel && a.gpuLabel == b.gpuLabel
-           && a.cpuFanLabel == b.cpuFanLabel && a.gpuFanLabel == b.gpuFanLabel;
+           && a.cpuFanLabel == b.cpuFanLabel && a.gpuFanLabel == b.gpuFanLabel
+           && a.boardValid == b.boardValid && a.boardName == b.boardName;
 }
 
 } // namespace
@@ -114,6 +115,10 @@ void TelemetryModel::poll()
     s.gpuLabel = AppState::displaySensorLabel(t.gpuTempLabel, tr("GPU"));
     s.cpuFanLabel = AppState::displaySensorLabel(t.cpuFanLabel, tr("CPU Fan"));
     s.gpuFanLabel = AppState::displaySensorLabel(t.gpuFanLabel, tr("GPU Fan"));
+
+    // Optional board identity (unset unless the driver reports a known code).
+    s.boardValid = t.boardValid;
+    s.boardName = t.boardName;
 
     HistorySample h;
     h.timestampMs = monotonicMs();

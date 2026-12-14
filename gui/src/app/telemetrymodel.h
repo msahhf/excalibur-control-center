@@ -33,6 +33,11 @@ struct TelemetrySnapshot {
     QString gpuLabel;
     QString cpuFanLabel;
     QString gpuFanLabel;
+
+    // Optional board identity (driver loaded with read_config > 0). Stays
+    // unset when the driver does not report a known board code.
+    bool boardValid = false;
+    QString boardName;
 };
 
 // One history tick (1 sample/second). Kept in memory only; session only.

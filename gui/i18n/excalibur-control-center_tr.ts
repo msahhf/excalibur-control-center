@@ -123,6 +123,16 @@
 <context>
     <name>CoolingPage</name>
     <message>
+        <location filename="../src/pages/coolingpage.cpp" line="110"/>
+        <source>Fan curve table the vendor software selects for this board.</source>
+        <translation>Satıcı yazılımının bu kart için seçtiği fan eğrisi tablosu.</translation>
+    </message>
+    <message>
+        <location filename="../src/pages/coolingpage.cpp" line="188"/>
+        <source>Board model: %1</source>
+        <translation>Anakart modeli: %1</translation>
+    </message>
+    <message>
         <location filename="../src/pages/coolingpage.cpp" line="78"/>
         <source>Collecting 60-second history…</source>
         <translation>60 saniyelik geçmiş toplanıyor…</translation>

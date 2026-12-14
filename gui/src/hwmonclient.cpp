@@ -7,6 +7,29 @@
 #include <QFileInfo>
 #include <QFileInfoList>
 
+namespace {
+
+// Board/model codes reported by GET 0x0205 (a2). The mapping comes from the
+// vendor application's own switch; an unknown code stays unnamed on purpose.
+QString boardName(int id)
+{
+    switch (id) {
+    case 1:
+        return QStringLiteral("NLXB");
+    case 2:
+        return QStringLiteral("NLZD");
+    case 3:
+        return QStringLiteral("NLZE");
+    case 4:
+    case 5:
+        return QStringLiteral("NLY");
+    default:
+        return QString();
+    }
+}
+
+} // namespace
+
 HwmonClient::HwmonClient(const QString &basePath)
     : m_basePath(basePath)
 {
@@ -110,6 +133,22 @@ ExcTelemetry HwmonClient::read() const
     t.gpuFanLabel = readString(p + QStringLiteral("fan2_label"));
     if (t.gpuFanLabel.isEmpty())
         t.gpuFanLabel = QStringLiteral("GPU Fan");
+
+    // Optional board identity: the driver attribute lives on the parent device
+    // (hwmonN/device/board_id). A missing file leaves it unset. A code the
+    // vendor table does not define (notably 0, returned when the firmware has
+    // no such branch) is deliberately NOT reported as a valid board.
+    const QString id = readString(p + QStringLiteral("device/board_id"));
+    if (!id.isEmpty()) {
+        bool ok = false;
+        const int code = id.toInt(&ok);
+        const QString name = ok ? boardName(code) : QString();
+        if (!name.isEmpty()) {
+            t.boardId = code;
+            t.boardName = name;
+            t.boardValid = true;
+        }
+    }
 
     return t;
 }

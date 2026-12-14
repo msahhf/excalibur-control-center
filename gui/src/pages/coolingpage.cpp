@@ -108,6 +108,20 @@ CoolingPage::CoolingPage(QWidget *parent)
     root->addWidget(PageUtils::pageSubtitle(
         tr("How the cooling system responds to thermal load.")));
 
+    // Optional board identity, read from the firmware by the driver (one extra
+    // read-only GET). Hidden entirely when the driver does not report it, so
+    // the page never invents a model.
+    m_board = new QLabel;
+    m_board->setFont(Theme::font(10, QFont::Medium));
+    m_board->setToolTip(tr("Fan curve table the vendor software selects for this board."));
+    {
+        QPalette p = m_board->palette();
+        p.setColor(QPalette::WindowText, Theme::textMuted());
+        m_board->setPalette(p);
+    }
+    m_board->hide();
+    root->addWidget(m_board);
+
     m_stack = new QStackedWidget;
 
     m_content = new QWidget;
@@ -262,6 +276,12 @@ CoolingPage::Section CoolingPage::makeSection(const QString &identity)
 
 void CoolingPage::setTelemetry(const TelemetrySnapshot &s, const QVector<HistorySample> &history)
 {
+    // Board identity first: it is independent of the connection state, and it
+    // must not linger when the device disappears.
+    const bool showBoard = s.boardValid && s.status != AppState::Status::Disconnected;
+    m_board->setText(showBoard ? tr("Board model: %1").arg(s.boardName) : QString());
+    m_board->setVisible(showBoard);
+
     if (s.status == AppState::Status::Disconnected) {
         m_bands.reset();
         m_stack->setCurrentWidget(m_empty);

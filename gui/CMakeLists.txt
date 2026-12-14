@@ -126,6 +126,8 @@ if(EXCALIBUR_BUILD_TESTS)
     enable_testing()
     add_executable(excalibur-tests
         tests/tests.cpp
+        src/hwmonclient.cpp
+        src/hwmonclient.h
         src/util/units.h
         src/util/sensorrange.h
         src/app/appstate.cpp

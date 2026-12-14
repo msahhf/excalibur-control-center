@@ -49,6 +49,7 @@ private:
     QStackedWidget *m_stack = nullptr;
     QWidget *m_content = nullptr;
     EmptyState *m_empty = nullptr;
+    QLabel *m_board = nullptr; // optional board identity (hidden when unknown)
 
     // Hysteresis-aware CPU/GPU band tracking (shared helper, Section 15).
     AppState::BandTracker m_bands;

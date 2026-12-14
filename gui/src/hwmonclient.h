@@ -21,6 +21,14 @@ struct ExcTelemetry
     QString gpuTempLabel;
     QString cpuFanLabel;
     QString gpuFanLabel;
+
+    // Optional board/model identity (driver loaded with read_config > 0, one
+    // extra read-only GET 0x0205). `boardValid` is set only for a code the
+    // vendor table actually defines, so an unsupported/absent branch — which
+    // answers 0 — is reported as "not known" instead of a false board name.
+    bool boardValid = false;
+    int boardId = 0;   // 1 = NLXB, 2 = NLZD, 3 = NLZE, 4/5 = NLY
+    QString boardName; // display name for boardId, empty when unknown
 };
 
 enum class ExcStatus
