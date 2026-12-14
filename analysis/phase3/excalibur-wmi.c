@@ -74,10 +74,11 @@
  * Calisma aninda yazilabilir: `echo 0 > .../parameters/read_config` aninda
  * durdurur (kill switch).
  */
-static int read_config;
+static int read_config = 0;
 module_param(read_config, int, 0644);
 MODULE_PARM_DESC(read_config,
-	"Optional read-only GET 0x0205: 0=off (default), 1=once at load, 2=periodic");
+	"Optional read-only GET 0x0205: 0=off (default), 1=once at load, 2=periodic. "
+	"Writable at runtime; echo 0 into it stops the optional request immediately");
 
 struct excalibur_data {
 	struct wmi_device *wdev;
@@ -203,7 +204,7 @@ static int excalibur_read_board(struct excalibur_data *d)
 		return ret;
 	}
 
-	d->board_id = buf[4];		/* a2 */
+	d->board_id = buf[4];		/* a2 (offset 4, little-endian u32 alan) */
 	d->cfg_valid = true;
 	return 0;
 }
@@ -219,19 +220,26 @@ static int excalibur_read_board(struct excalibur_data *d)
  */
 static int excalibur_ensure_config(struct excalibur_data *d)
 {
-	int ret;
+	int mode, ret;
 
 	lockdep_assert_held(&d->lock);
 
-	if (READ_ONCE(read_config) <= 0)
+	/* Modu bir kez oku: parametre calisma aninda degisebilir, karar tek
+	 * deger uzerinden verilsin. */
+	mode = READ_ONCE(read_config);
+
+	if (mode <= 0)
 		return -EOPNOTSUPP;
 
 	/* Mod 1 (tek atis): yukleme aninda alinan deger kalici olarak gecerli. */
-	if (d->cfg_valid && READ_ONCE(read_config) == 1)
+	if (d->cfg_valid && mode == 1)
 		return 0;
 
 	if (time_before(jiffies, d->cfg_next))
-		return d->cfg_valid ? 0 : -EAGAIN;
+		/* Onceki deneme basarisizsa ve bekleme penceresi suruyorsa
+		 * userspace'e "veri yok" denir (-ENODATA); -EAGAIN sysfs
+		 * gelenegine aykiri olurdu. */
+		return d->cfg_valid ? 0 : -ENODATA;
 
 	ret = excalibur_read_board(d);
 	d->cfg_next = jiffies + msecs_to_jiffies(EXC_CFG_TTL_MS);
