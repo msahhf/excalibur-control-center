@@ -122,7 +122,34 @@ to test parsing/status logic against a fake tree; it does not affect hardware.
 ## Not present in v0.5.1
 
 Power mode, keyboard RGB, fan boost, manual fan control — intentionally absent.
-(Manual fan control is unsupported by this firmware: `SET 0x205` is a no-op.)
+
+Manual fan control has no firmware path on this BIOS: in the DSDT `WSAA` method the
+`SET 0x205` (fan duty) branch is empty, and the fan-control *status* read (`GET 0x0206`)
+has no branch at all. That finding comes from the project's Phase I **static** analysis of
+a disassembled `DSDT.aml`, not from a live write test — no write has ever been sent to the
+EC from this project.
+
+## Optional read-only board identity
+
+The driver can issue one additional **read-only** request, `GET 0x0205`, which returns the
+board/model code (1 = NLXB, 2 = NLZD, 3 = NLZE, 4/5 = NLY). It is **off by default**
+because this request has never been sent on a real machine before:
+
+```sh
+sudo modprobe -r excalibur_wmi
+sudo modprobe excalibur_wmi read_config=1   # read once at load, logged to the kernel log
+sudo modprobe excalibur_wmi read_config=2   # refresh (30 s cache) while the file is read
+```
+
+```sh
+cat /sys/class/hwmon/hwmon*/device/board_id      # e.g. 1
+cat /sys/class/hwmon/hwmon*/device/cfg_errors    # expected 0
+```
+
+`read_config` is writable at runtime, so `echo 0 > /sys/module/excalibur_wmi/parameters/read_config`
+stops the optional request immediately. An unrecognised code — including `0`, which is what
+an absent firmware branch returns — is reported as "no board information", never as a
+guessed model. The Cooling page shows the board next to the temperature history.
 
 ## Dev-only hooks (not part of the shipped app)
 
