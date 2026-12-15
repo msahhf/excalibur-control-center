@@ -9,7 +9,6 @@
 class AnimatedNumber;
 class EmptyState;
 class FanStatus;
-class QComboBox;
 class QLabel;
 class Sparkline;
 class QStackedWidget;
@@ -27,18 +26,7 @@ public:
 public slots:
     void setTelemetry(const TelemetrySnapshot &snapshot, const QVector<HistorySample> &history);
 
-public:
-    // Outcome of a requested PC-mode change, shown inline under the selector.
-    void showPowerModeResult(ExcWriteResult result);
-
-signals:
-    // The user picked a PC mode; the window performs the write and reports back,
-    // so this page stays free of hardware access.
-    void powerModeRequested(int mode);
-
 private:
-    QWidget *makePcModePanel();
-
     struct Section {
         QWidget *panel = nullptr;
         QLabel *identity = nullptr;
@@ -61,13 +49,6 @@ private:
     QStackedWidget *m_stack = nullptr;
     QWidget *m_content = nullptr;
     EmptyState *m_empty = nullptr;
-    QLabel *m_board = nullptr; // optional board identity (hidden when unknown)
-
-    // PC mode (EC power profile) selector.
-    QComboBox *m_pcMode = nullptr;
-    QLabel *m_pcModeStatus = nullptr;
-    int m_pendingMode = -1;  // requested mode, cleared once the read confirms it
-    bool m_syncing = false;  // true while the snapshot updates the selector
 
     // Hysteresis-aware CPU/GPU band tracking (shared helper, Section 15).
     AppState::BandTracker m_bands;

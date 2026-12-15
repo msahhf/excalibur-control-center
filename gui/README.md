@@ -168,8 +168,9 @@ so it shows whatever the EC currently holds — often a value left over from an 
 Windows session. It is reported as a diagnostic ("which mode is the EC in"), not as a
 control: the GUI has no power-mode switch.
 
-The Cooling page has a **PC mode** selector for it, but the control only works while the
-driver is loaded with a second gate open (`power_write=1`, off by default):
+The **PC mode** page (its own sidebar entry, between Cooling and Device) has a selector for
+it, but the control only works while the driver is loaded with a second gate open
+(`power_write=1`, off by default):
 
 ```sh
 # one-time, survives reboots:

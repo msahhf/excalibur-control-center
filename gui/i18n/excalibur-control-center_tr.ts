@@ -124,77 +124,6 @@
     <name>CoolingPage</name>
 
     <message>
-        <location filename="../src/pages/coolingpage.cpp" line="128"/>
-        <source>PC mode</source>
-        <translation>PC modu</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="141"/>
-        <source>Unknown</source>
-        <translation>Bilinmiyor</translation>
-    </message>
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="142"/>
-        <source>High performance</source>
-        <translation>Yüksek performans</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="143"/>
-        <source>Gaming</source>
-        <translation>Oyun</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="144"/>
-        <source>Office</source>
-        <translation>Ofis</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="160"/>
-        <source>EC power profile: it changes the vendor power and thermal limits. It does not command the fan directly.</source>
-        <translation>EC güç profili: satıcının güç ve termal limitlerini değiştirir. Fanı doğrudan kontrol etmez.</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="195"/>
-        <source>Not changed: the driver is read-only. Load it with power_write=1 to allow PC mode changes.</source>
-        <translation>Değiştirilmedi: sürücü salt okunur. PC modu değişikliği için power_write=1 ile yükleyin.</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="200"/>
-        <source>Not changed: the EC interface is not available.</source>
-        <translation>Değiştirilmedi: EC arayüzü kullanılamıyor.</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="204"/>
-        <source>Not changed: the firmware refused the new mode.</source>
-        <translation>Değiştirilmedi: firmware yeni modu reddetti.</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="208"/>
-        <source>Not changed: the write failed.</source>
-        <translation>Değiştirilmedi: yazma başarısız oldu.</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="196"/>
-        <source>Read from the firmware (read-only). This app never changes the power mode.</source>
-        <translation>Firmware'den okunur (salt okunur). Bu uygulama güç modunu değiştirmez.</translation>
-    </message>
-
-    <message>
-        <location filename="../src/pages/coolingpage.cpp" line="188"/>
-        <source>Board model: %1</source>
-        <translation>Anakart modeli: %1</translation>
-    </message>
-
-    <message>
         <location filename="../src/pages/coolingpage.cpp" line="78"/>
         <source>Collecting 60-second history…</source>
         <translation>60 saniyelik geçmiş toplanıyor…</translation>
@@ -939,6 +868,11 @@
         <translation>Soğutma</translation>
     </message>
     <message>
+        <location filename="../src/mainwindow.cpp" line="141"/>
+        <source>PC mode</source>
+        <translation>PC modu</translation>
+    </message>
+    <message>
         <location filename="../src/mainwindow.cpp" line="138"/>
         <location filename="../src/mainwindow.cpp" line="208"/>
         <source>Device</source>
@@ -983,6 +917,100 @@
         <translation>Çıkış</translation>
     </message>
 </context>
+<context>
+    <name>PcModePage</name>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="20"/>
+        <source>PC mode</source>
+        <translation>PC modu</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="22"/>
+        <source>The power profile the firmware currently holds, and a control to change it.</source>
+        <translation>Firmware'de duran güç profili ve onu değiştirme kontrolü.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="59"/>
+        <source>Unknown</source>
+        <translation>Bilinmiyor</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="60"/>
+        <source>High performance</source>
+        <translation>Yüksek performans</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="61"/>
+        <source>Gaming</source>
+        <translation>Oyun</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="62"/>
+        <source>Office</source>
+        <translation>Ofis</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="99"/>
+        <source>What it changes</source>
+        <translation>Neyi değiştirir</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="109"/>
+        <source>The profile is stored in the embedded controller and sets the platform power and thermal limits the firmware reports (720 / 240 / 160 for high performance, gaming and office). It does not command the fan: on this hardware there is no fan-speed command to send.</source>
+        <translation>Profil gömülü denetleyicide saklanır ve firmware'in bildirdiği platform güç ve termal limitlerini belirler (yüksek performans, oyun ve ofis için 720 / 240 / 160). Fanı kontrol etmez: bu donanımda gönderilebilecek bir fan hızı komutu yok.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="140"/>
+        <source>Board model: %1</source>
+        <translation>Anakart modeli: %1</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="155"/>
+        <source>PC mode unavailable</source>
+        <translation>PC modu kullanılamıyor</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="156"/>
+        <source>The EXCALIBUR hardware interface is not currently available. PC mode appears once the excalibur_wmi driver is loaded.</source>
+        <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. PC modu, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="193"/>
+        <source>Not changed: the driver is read-only. Load it with power_write=1 to allow PC mode changes.</source>
+        <translation>Değiştirilmedi: sürücü salt okunur. PC modu değişikliği için power_write=1 ile yükleyin.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="198"/>
+        <source>Not changed: the EC interface is not available.</source>
+        <translation>Değiştirilmedi: EC arayüzü kullanılamıyor.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="202"/>
+        <source>Not changed: the firmware refused the new mode.</source>
+        <translation>Değiştirilmedi: firmware yeni modu reddetti.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="206"/>
+        <source>Not changed: the write failed.</source>
+        <translation>Değiştirilmedi: yazma başarısız oldu.</translation>
+    </message>
+</context>
+
 <context>
     <name>NavButton</name>
     <message>

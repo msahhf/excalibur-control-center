@@ -232,6 +232,15 @@ private:
             }
             break;
         }
+        case Sidebar::Icon::Power: {
+            // Power mark: an open ring with a stem through the top.
+            const QPointF ctr = box.center();
+            const qreal rad = s * 0.34;
+            QRectF ring(ctr.x() - rad, ctr.y() - rad * 0.82, rad * 2.0, rad * 2.0);
+            p.drawArc(ring, 55 * 16, 250 * 16);
+            p.drawLine(QPointF(ctr.x(), y + s * 0.06), QPointF(ctr.x(), ctr.y() + s * 0.06));
+            break;
+        }
         case Sidebar::Icon::Device: {
             const QRectF body = box.adjusted(s * 0.24, s * 0.24, -s * 0.24, -s * 0.24);
             p.drawRoundedRect(body, 3.0, 3.0);
