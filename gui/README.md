@@ -168,18 +168,23 @@ so it shows whatever the EC currently holds — often a value left over from an 
 Windows session. It is reported as a diagnostic ("which mode is the EC in"), not as a
 control: the GUI has no power-mode switch.
 
-The driver *can* change it, but only as a manual root action behind a second gate, which is
-off by default:
+The Cooling page has a **PC mode** selector for it, but the control only works while the
+driver is loaded with a second gate open (`power_write=1`, off by default):
 
 ```sh
-sudo insmod excalibur-wmi.ko read_config=1 power_write=1
-echo 2 | sudo tee /sys/class/hwmon/hwmon*/device/power_mode   # 0/1/2
+# one-time, survives reboots:
+echo "options excalibur_wmi read_config=1 power_write=1" | sudo tee /etc/modprobe.d/excalibur.conf
+sudo modprobe -r excalibur_wmi && sudo modprobe excalibur_wmi
 ```
+
+`power_write=1` is what makes the `power_mode` attribute writable (0666 instead of 0444), so
+the GUI can write it as your user. With the gate closed the attribute is read-only, the
+kernel refuses the write, and the page says so instead of failing silently.
 
 `SET 0x0300` is DSDT-verified to write `APMD` and the NVIDIA platform power tables and to
 **not** touch any fan register; the driver re-reads the value afterwards and fails the write
-if the firmware did not take it. Recovery is writing `0` (high performance) back, or a
-reboot — the firmware re-applies the stored mode from `APMD` at boot.
+if the firmware did not take it. Recovery is selecting *High performance* again, or a reboot
+— the firmware re-applies the stored mode from `APMD` at boot.
 
 ## Dev-only hooks (not part of the shipped app)
 

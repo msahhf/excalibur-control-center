@@ -7,6 +7,10 @@
 #include <QFileInfo>
 #include <QFileInfoList>
 
+#include <cerrno>
+#include <fcntl.h>
+#include <unistd.h>
+
 namespace {
 
 // Board/model codes reported by GET 0x0205 (a2). The mapping comes from the
@@ -163,6 +167,47 @@ ExcTelemetry HwmonClient::read() const
     }
 
     return t;
+}
+
+ExcWriteResult HwmonClient::writePowerMode(int mode) const
+{
+    if (m_devicePath.isEmpty() || mode < 0 || mode > 2)
+        return ExcWriteResult::Unavailable;
+
+    const QByteArray path =
+        QFile::encodeName(m_devicePath + QStringLiteral("/device/power_mode"));
+    const QByteArray value = QByteArray::number(mode) + '\n';
+
+    // Raw POSIX write: sysfs attributes take one write per call and the errno
+    // is what tells a refusal (read-only attribute, firmware rejection) apart
+    // from a plain failure.
+    const int fd = ::open(path.constData(), O_WRONLY | O_CLOEXEC);
+    if (fd < 0) {
+        switch (errno) {
+        case EACCES:
+        case EPERM:
+        case EROFS:
+            return ExcWriteResult::PermissionDenied;
+        case ENOENT:
+        case ENODEV:
+            return ExcWriteResult::Unavailable;
+        default:
+            return ExcWriteResult::Failed;
+        }
+    }
+
+    const ssize_t written = ::write(fd, value.constData(), static_cast<size_t>(value.size()));
+    const int writeErrno = errno;
+    ::close(fd);
+
+    if (written != value.size()) {
+        if (writeErrno == EIO || writeErrno == EINVAL)
+            return ExcWriteResult::Rejected;
+        if (writeErrno == EACCES || writeErrno == EPERM)
+            return ExcWriteResult::PermissionDenied;
+        return ExcWriteResult::Failed;
+    }
+    return ExcWriteResult::Ok;
 }
 
 ExcStatus HwmonClient::status(const ExcTelemetry &t) const

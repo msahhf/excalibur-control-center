@@ -14,6 +14,17 @@ enum class ExcPowerMode
     Office = 2
 };
 
+// Outcome of a write attempt, so the UI can explain a refusal instead of
+// silently doing nothing.
+enum class ExcWriteResult
+{
+    Ok,
+    Unavailable,      // no attribute / no device: driver not loaded
+    PermissionDenied, // the attribute is read-only (driver loaded without power_write=1)
+    Rejected,         // the firmware refused, or the value did not take
+    Failed            // anything else
+};
+
 // Read-only telemetry snapshot discovered from a Linux hwmon device.
 struct ExcTelemetry
 {
@@ -74,6 +85,12 @@ public:
 
     // Read telemetry. Never throws; missing/unreadable files yield invalid fields.
     ExcTelemetry read() const;
+
+    // Write the EC power mode (0 = high performance, 1 = gaming, 2 = office).
+    // Only succeeds when the driver was loaded with power_write=1, which is the
+    // only case in which the attribute is writable; otherwise the kernel
+    // refuses and this returns PermissionDenied.
+    ExcWriteResult writePowerMode(int mode) const;
 
     ExcStatus status(const ExcTelemetry &t) const;
 

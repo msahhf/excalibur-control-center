@@ -57,6 +57,17 @@ void TelemetryModel::pollNow()
     poll();
 }
 
+ExcWriteResult TelemetryModel::setPowerMode(int mode)
+{
+    const ExcWriteResult result = m_client.writePowerMode(mode);
+    if (result == ExcWriteResult::Ok) {
+        // Re-read immediately so the UI shows the value the firmware actually
+        // holds, not the one we asked for.
+        poll();
+    }
+    return result;
+}
+
 void TelemetryModel::setInterval(int intervalMs)
 {
     if (!m_timer) {

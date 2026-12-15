@@ -145,6 +145,13 @@ void MainWindow::installCentral()
     // Telemetry: single source of truth; pages receive snapshots, never sysfs.
     connect(m_model, &TelemetryModel::updated, m_dashboard, &DashboardPage::setSnapshot);
     connect(m_model, &TelemetryModel::updated, m_cooling, &CoolingPage::setTelemetry);
+
+    // PC mode is the one page action that reaches the hardware. The page asks,
+    // the model writes, the page reports the outcome — the window only wires
+    // the two together.
+    connect(m_cooling, &CoolingPage::powerModeRequested, this, [this](int mode) {
+        m_cooling->showPowerModeResult(m_model->setPowerMode(mode));
+    });
     connect(m_model, &TelemetryModel::updated, m_device, &DevicePage::setSnapshot);
 
     m_pages->setCurrentIndex(0);

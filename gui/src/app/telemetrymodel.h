@@ -72,6 +72,10 @@ public:
 
     void start(int intervalMs = 1000);
     void pollNow();
+
+    // Write the EC power mode through the driver and refresh the snapshot.
+    // Returns why it failed, if it did; the UI never has to guess.
+    ExcWriteResult setPowerMode(int mode);
     // Change the polling interval without recreating the timer or forcing an
     // immediate read (used by the refresh-interval setting).
     void setInterval(int intervalMs);

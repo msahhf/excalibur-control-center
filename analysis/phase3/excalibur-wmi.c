@@ -101,7 +101,7 @@ MODULE_PARM_DESC(read_config,
  * Acildiginda bile yalnizca 0..2 degerleri ve tek bir SET 0x0300 gonderilir.
  */
 static bool power_write;
-module_param(power_write, bool, 0644);
+module_param(power_write, bool, 0444);
 MODULE_PARM_DESC(power_write,
 	"Allow SET 0x0300 power-mode writes (0=off, the default). Enabling it lets "
 	"root change the EC power profile; there is no fan-duty write either way");
@@ -456,8 +456,24 @@ static struct attribute *excalibur_cfg_attrs[] = {
 	NULL
 };
 
+/*
+ * power_mode dosyasinin izinleri yukleme anindaki power_write degerine baglidir:
+ *   power_write=0 -> 0444 (yalniz okuma; VFS yazmayi reddeder)
+ *   power_write=1 -> 0666 (yerel kullanici, GUI'den yazabilsin)
+ * Karar root tarafindan modprobe aninda verilir; surucu sonradan kendi iznini
+ * degistirmez.
+ */
+static umode_t excalibur_attr_visible(struct kobject *kobj, struct attribute *a,
+				      int n)
+{
+	if (a == &dev_attr_power_mode.attr)
+		return READ_ONCE(power_write) ? 0666 : 0444;
+	return a->mode;
+}
+
 static const struct attribute_group excalibur_cfg_group = {
 	.attrs = excalibur_cfg_attrs,
+	.is_visible = excalibur_attr_visible,
 };
 
 /* Cagri sirasinda d->lock tutulmalidir. */

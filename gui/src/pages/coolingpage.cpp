@@ -10,9 +10,11 @@
 #include "util/units.h"
 #include "theme/theme.h"
 
+#include <QComboBox>
 #include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QStringList>
 #include <QVBoxLayout>
@@ -98,23 +100,6 @@ QString relationText(const QVector<HistorySample> &h, bool cpu)
     return QCoreApplication::translate("CoolingPage", "Temperature and fan steady");
 }
 
-// Vendor mapping for the EC power mode byte. Unknown stays empty so the caller
-// can omit the field instead of printing a guess.
-QString powerModeLabel(ExcPowerMode mode)
-{
-    switch (mode) {
-    case ExcPowerMode::HighPerformance:
-        return QCoreApplication::translate("CoolingPage", "High performance");
-    case ExcPowerMode::Gaming:
-        return QCoreApplication::translate("CoolingPage", "Gaming");
-    case ExcPowerMode::Office:
-        return QCoreApplication::translate("CoolingPage", "Office");
-    case ExcPowerMode::Unknown:
-        break;
-    }
-    return QString();
-}
-
 } // namespace
 
 CoolingPage::CoolingPage(QWidget *parent)
@@ -147,6 +132,8 @@ CoolingPage::CoolingPage(QWidget *parent)
     v->setContentsMargins(0, Theme::Space::M, 0, 0);
     v->setSpacing(Theme::Space::L);
 
+    v->addWidget(makePcModePanel());
+
     m_cpu = makeSection(tr("CPU"));
     m_gpu = makeSection(tr("GPU"));
     v->addWidget(m_cpu.panel);
@@ -162,6 +149,107 @@ CoolingPage::CoolingPage(QWidget *parent)
     m_stack->addWidget(m_content);
     m_stack->addWidget(m_empty);
     root->addWidget(m_stack, 1);
+}
+
+// "PC mode": the EC power profile the vendor tool exposes. It is a power/thermal
+// profile, not a fan command — on this BIOS the fan-duty write does not exist.
+QWidget *CoolingPage::makePcModePanel()
+{
+    auto *panel = new SurfacePanel;
+
+    auto *v = new QVBoxLayout(panel);
+    v->setContentsMargins(Theme::Space::L + 2, Theme::Space::L, Theme::Space::L + 2, Theme::Space::L);
+    v->setSpacing(0);
+
+    auto *title = new QLabel(tr("PC mode"));
+    title->setFont(Theme::font(12, QFont::Bold, 108));
+    {
+        QPalette p = title->palette();
+        p.setColor(QPalette::WindowText, Theme::textSecondary());
+        title->setPalette(p);
+    }
+    v->addWidget(title);
+    v->addSpacing(Theme::Space::S);
+
+    m_pcMode = new QComboBox;
+    m_pcMode->setMinimumWidth(220);
+    m_pcMode->setMinimumHeight(32);
+    m_pcMode->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    m_pcMode->setAccessibleName(tr("PC mode"));
+    // The "unknown" entry exists so an unreadable mode cannot be displayed as a
+    // real profile; selecting it never sends a write.
+    m_pcMode->addItem(tr("Unknown"), int(ExcPowerMode::Unknown));
+    m_pcMode->addItem(tr("High performance"), int(ExcPowerMode::HighPerformance));
+    m_pcMode->addItem(tr("Gaming"), int(ExcPowerMode::Gaming));
+    m_pcMode->addItem(tr("Office"), int(ExcPowerMode::Office));
+    v->addWidget(m_pcMode, 0, Qt::AlignLeft);
+
+    connect(m_pcMode, &QComboBox::currentIndexChanged, this, [this]() {
+        if (m_syncing || m_pcMode->currentIndex() < 0)
+            return;
+        const int mode = m_pcMode->currentData().toInt();
+        if (mode < 0) // "unknown": nothing to write
+            return;
+        m_pendingMode = mode;
+        emit powerModeRequested(mode);
+    });
+
+    v->addSpacing(Theme::Space::S);
+
+    auto *hint = new QLabel(tr("EC power profile: it changes the vendor power and thermal "
+                               "limits. It does not command the fan directly."));
+    hint->setWordWrap(true);
+    hint->setFont(Theme::font(10, QFont::Normal));
+    {
+        QPalette p = hint->palette();
+        p.setColor(QPalette::WindowText, Theme::textMuted());
+        hint->setPalette(p);
+    }
+    v->addWidget(hint);
+
+    m_pcModeStatus = new QLabel;
+    m_pcModeStatus->setWordWrap(true);
+    m_pcModeStatus->setFont(Theme::font(10, QFont::Medium));
+    m_pcModeStatus->hide();
+    v->addWidget(m_pcModeStatus);
+
+    return panel;
+}
+
+void CoolingPage::showPowerModeResult(ExcWriteResult result)
+{
+    QString text;
+    QColor color = Theme::textSecondary();
+
+    switch (result) {
+    case ExcWriteResult::Ok:
+        // The refreshed snapshot reports the new mode; nothing to say.
+        m_pcModeStatus->hide();
+        return;
+    case ExcWriteResult::PermissionDenied:
+        text = tr("Not changed: the driver is read-only. Load it with power_write=1 "
+                  "to allow PC mode changes.");
+        color = Theme::warning();
+        break;
+    case ExcWriteResult::Unavailable:
+        text = tr("Not changed: the EC interface is not available.");
+        color = Theme::critical();
+        break;
+    case ExcWriteResult::Rejected:
+        text = tr("Not changed: the firmware refused the new mode.");
+        color = Theme::critical();
+        break;
+    case ExcWriteResult::Failed:
+        text = tr("Not changed: the write failed.");
+        color = Theme::critical();
+        break;
+    }
+
+    m_pcModeStatus->setText(text);
+    QPalette p = m_pcModeStatus->palette();
+    p.setColor(QPalette::WindowText, color);
+    m_pcModeStatus->setPalette(p);
+    m_pcModeStatus->show();
 }
 
 CoolingPage::Section CoolingPage::makeSection(const QString &identity)
@@ -298,17 +386,31 @@ void CoolingPage::setTelemetry(const TelemetrySnapshot &s, const QVector<History
     // they must not linger once the device disappears. Each field is shown only
     // when the driver actually reported it.
     QStringList info;
-    if (s.status != AppState::Status::Disconnected) {
-        if (s.boardValid)
-            info << tr("Board model: %1").arg(s.boardName);
-        if (s.powerModeValid) {
-            const QString mode = powerModeLabel(s.powerMode);
-            if (!mode.isEmpty())
-                info << tr("EC power mode: %1").arg(mode);
-        }
-    }
+    if (s.status != AppState::Status::Disconnected && s.boardValid)
+        info << tr("Board model: %1").arg(s.boardName);
     m_board->setText(info.join(QStringLiteral(" \u00B7 ")));
     m_board->setVisible(!info.isEmpty());
+
+    // PC mode selector follows what the firmware reports, never the request:
+    // while the mode is unreadable the control is disabled instead of lying.
+    {
+        const QSignalBlocker block(m_pcMode);
+        m_syncing = true;
+        if (s.powerModeValid) {
+            const int index = m_pcMode->findData(int(s.powerMode));
+            if (index >= 0)
+                m_pcMode->setCurrentIndex(index);
+        } else {
+            m_pcMode->setCurrentIndex(0); // "Unknown"
+        }
+        m_pcMode->setEnabled(s.powerModeValid);
+        m_syncing = false;
+        // The change landed: drop the pending marker and the message with it.
+        if (m_pendingMode >= 0 && s.powerModeValid && int(s.powerMode) == m_pendingMode) {
+            m_pendingMode = -1;
+            m_pcModeStatus->hide();
+        }
+    }
 
     if (s.status == AppState::Status::Disconnected) {
         m_bands.reset();
