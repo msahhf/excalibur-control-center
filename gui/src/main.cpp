@@ -275,7 +275,7 @@ int runTrayStress(const QStringList &args)
         cycles = c.toInt();
 
     for (int i = 0; i < cycles; ++i) {
-        window.showPage(i % 6); // navigate across all pages
+        window.showPage(i % 7); // navigate across all pages (7 pages)
         window.hide();          // hide (instant)
         QApplication::processEvents();
         window.show();          // show (instant)
@@ -342,7 +342,7 @@ int runStress(const QStringList &args)
     long iter = 0;
     while (total.elapsed() < seconds * 1000) {
         if (doNav)
-            window.showPage(int(iter % 6));
+            window.showPage(int(iter % 7));
         QApplication::processEvents();
         if (doHide) {
             window.hide();

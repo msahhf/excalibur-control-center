@@ -7,6 +7,33 @@
 #include <QFileInfo>
 #include <QFileInfoList>
 
+#include <cerrno>
+#include <fcntl.h>
+#include <unistd.h>
+
+namespace {
+
+// Board/model codes reported by GET 0x0205 (a2). The mapping comes from the
+// vendor application's own switch; an unknown code stays unnamed on purpose.
+QString boardName(int id)
+{
+    switch (id) {
+    case 1:
+        return QStringLiteral("NLXB");
+    case 2:
+        return QStringLiteral("NLZD");
+    case 3:
+        return QStringLiteral("NLZE");
+    case 4:
+    case 5:
+        return QStringLiteral("NLY");
+    default:
+        return QString();
+    }
+}
+
+} // namespace
+
 HwmonClient::HwmonClient(const QString &basePath)
     : m_basePath(basePath)
 {
@@ -111,7 +138,76 @@ ExcTelemetry HwmonClient::read() const
     if (t.gpuFanLabel.isEmpty())
         t.gpuFanLabel = QStringLiteral("GPU Fan");
 
+    // Optional board identity: the driver attribute lives on the parent device
+    // (hwmonN/device/board_id). A missing file leaves it unset. A code the
+    // vendor table does not define (notably 0, returned when the firmware has
+    // no such branch) is deliberately NOT reported as a valid board.
+    const QString id = readString(p + QStringLiteral("device/board_id"));
+    if (!id.isEmpty()) {
+        bool ok = false;
+        const int code = id.toInt(&ok);
+        const QString name = ok ? boardName(code) : QString();
+        if (!name.isEmpty()) {
+            t.boardId = code;
+            t.boardName = name;
+            t.boardValid = true;
+        }
+    }
+
+    // Optional EC power mode. Only the vendor's 0..2 range is reported; anything
+    // else stays "unknown" instead of being shown as a guessed profile.
+    const QString pm = readString(p + QStringLiteral("device/power_mode"));
+    if (!pm.isEmpty()) {
+        bool ok = false;
+        const int mode = pm.toInt(&ok);
+        if (ok && mode >= 0 && mode <= 2) {
+            t.powerMode = static_cast<ExcPowerMode>(mode);
+            t.powerModeValid = true;
+        }
+    }
+
     return t;
+}
+
+ExcWriteResult HwmonClient::writePowerMode(int mode) const
+{
+    if (m_devicePath.isEmpty() || mode < 0 || mode > 2)
+        return ExcWriteResult::Unavailable;
+
+    const QByteArray path =
+        QFile::encodeName(m_devicePath + QStringLiteral("/device/power_mode"));
+    const QByteArray value = QByteArray::number(mode) + '\n';
+
+    // Raw POSIX write: sysfs attributes take one write per call and the errno
+    // is what tells a refusal (read-only attribute, firmware rejection) apart
+    // from a plain failure.
+    const int fd = ::open(path.constData(), O_WRONLY | O_CLOEXEC);
+    if (fd < 0) {
+        switch (errno) {
+        case EACCES:
+        case EPERM:
+        case EROFS:
+            return ExcWriteResult::PermissionDenied;
+        case ENOENT:
+        case ENODEV:
+            return ExcWriteResult::Unavailable;
+        default:
+            return ExcWriteResult::Failed;
+        }
+    }
+
+    const ssize_t written = ::write(fd, value.constData(), static_cast<size_t>(value.size()));
+    const int writeErrno = errno;
+    ::close(fd);
+
+    if (written != value.size()) {
+        if (writeErrno == EIO || writeErrno == EINVAL)
+            return ExcWriteResult::Rejected;
+        if (writeErrno == EACCES || writeErrno == EPERM)
+            return ExcWriteResult::PermissionDenied;
+        return ExcWriteResult::Failed;
+    }
+    return ExcWriteResult::Ok;
 }
 
 ExcStatus HwmonClient::status(const ExcTelemetry &t) const

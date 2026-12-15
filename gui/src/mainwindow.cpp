@@ -11,6 +11,7 @@
 #include "pages/dashboardpage.h"
 #include "pages/devicepage.h"
 #include "pages/diagnosticspage.h"
+#include "pages/pcmodepage.h"
 #include "pages/settingspage.h"
 #include "theme/theme.h"
 
@@ -116,6 +117,7 @@ void MainWindow::installCentral()
 
     m_dashboard = new DashboardPage;
     m_cooling = new CoolingPage;
+    m_pcMode = new PcModePage;
     m_device = new DevicePage;
     m_diagnostics = new DiagnosticsPage;
     m_settingsPage = new SettingsPage;
@@ -123,10 +125,11 @@ void MainWindow::installCentral()
 
     m_pages->addPage(m_dashboard);    // 0
     m_pages->addPage(m_cooling);      // 1
-    m_pages->addPage(m_device);       // 2
-    m_pages->addPage(m_diagnostics);  // 3
-    m_pages->addPage(m_settingsPage); // 4
-    m_pages->addPage(m_about);        // 5
+    m_pages->addPage(m_pcMode);       // 2
+    m_pages->addPage(m_device);       // 3
+    m_pages->addPage(m_diagnostics);  // 4
+    m_pages->addPage(m_settingsPage); // 5
+    m_pages->addPage(m_about);        // 6
 
     root->addWidget(m_sidebar);
     root->addWidget(m_pages, 1);
@@ -135,6 +138,7 @@ void MainWindow::installCentral()
 
     m_sidebar->addItem(tr("Dashboard"), Sidebar::Icon::Dashboard);
     m_sidebar->addItem(tr("Cooling"), Sidebar::Icon::Cooling);
+    m_sidebar->addItem(tr("PC mode"), Sidebar::Icon::Power);
     m_sidebar->addItem(tr("Device"), Sidebar::Icon::Device);
     m_sidebar->addItem(tr("Diagnostics"), Sidebar::Icon::Diagnostics);
     m_sidebar->addItem(tr("Settings"), Sidebar::Icon::Settings);
@@ -145,6 +149,14 @@ void MainWindow::installCentral()
     // Telemetry: single source of truth; pages receive snapshots, never sysfs.
     connect(m_model, &TelemetryModel::updated, m_dashboard, &DashboardPage::setSnapshot);
     connect(m_model, &TelemetryModel::updated, m_cooling, &CoolingPage::setTelemetry);
+    connect(m_model, &TelemetryModel::updated, m_pcMode, &PcModePage::setTelemetry);
+
+    // PC mode is the one page action that reaches the hardware. The page asks,
+    // the model writes, the page reports the outcome — the window only wires
+    // the two together.
+    connect(m_pcMode, &PcModePage::powerModeRequested, this, [this](int mode) {
+        m_pcMode->showPowerModeResult(m_model->setPowerMode(mode));
+    });
     connect(m_model, &TelemetryModel::updated, m_device, &DevicePage::setSnapshot);
 
     m_pages->setCurrentIndex(0);
@@ -181,6 +193,8 @@ void MainWindow::pushCurrentTelemetry(int index)
         break;
     case 1:
         m_cooling->setTelemetry(s, h);
+    m_pcMode->setTelemetry(s, h);
+        m_pcMode->setTelemetry(s, h);
         break;
     case 2:
         m_device->setSnapshot(s, h);

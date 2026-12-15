@@ -9,6 +9,7 @@ class PageContainer;
 class DashboardPage;
 class CoolingPage;
 class DevicePage;
+class PcModePage;
 class DiagnosticsPage;
 class SettingsPage;
 class AboutPage;
@@ -74,6 +75,7 @@ private:
 
     DashboardPage *m_dashboard = nullptr;
     CoolingPage *m_cooling = nullptr;
+    PcModePage *m_pcMode = nullptr;
     DevicePage *m_device = nullptr;
     DiagnosticsPage *m_diagnostics = nullptr;
     SettingsPage *m_settingsPage = nullptr;

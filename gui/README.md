@@ -122,7 +122,70 @@ to test parsing/status logic against a fake tree; it does not affect hardware.
 ## Not present in v0.5.1
 
 Power mode, keyboard RGB, fan boost, manual fan control — intentionally absent.
-(Manual fan control is unsupported by this firmware: `SET 0x205` is a no-op.)
+
+Manual fan control has no firmware path on this BIOS: in the DSDT `WSAA` method the
+`SET 0x205` (fan duty) branch is **empty** (`ElseIf ((GWF1 == 0x0205)){}`), and neither the
+fan-control *enable* write (`SET 0x0206`) nor the fan-control *status* read (`GET 0x0206`)
+has a branch at all. This is a static reading of this machine's own DSDT — `dsdt.aml`
+sha256 `fa597618306944a626da870f5d9d83ac000ed1ff402e174f9a7c063cd6fc54de`, re-disassembled
+on 2026-12-15 — not a live write test. No write has ever been sent to the EC from this
+project, and the fan page of the vendor Windows tool cannot be doing anything here either.
+
+## Optional read-only firmware facts
+
+The driver can issue two additional **read-only** requests:
+
+- `GET 0x0205` → the board/model profile code (1 = NLXB, 2 = NLZD, 3 = NLZE, 4/5 = NLY);
+- `GET 0x0300` → the EC power mode (`APMD`; the vendor tool maps 0 = high performance,
+  1 = gaming, 2 = office).
+
+Both are **off by default** because neither has been sent on a real machine before:
+
+```sh
+sudo modprobe -r excalibur_wmi
+sudo modprobe excalibur_wmi read_config=1   # read once at load, logged to the kernel log
+sudo modprobe excalibur_wmi read_config=2   # refresh (30 s cache) while the file is read
+```
+
+```sh
+cat /sys/class/hwmon/hwmon*/device/board_id      # e.g. 1
+cat /sys/class/hwmon/hwmon*/device/power_mode    # 0 / 1 / 2
+cat /sys/class/hwmon/hwmon*/device/cfg_errors    # expected 0
+```
+
+`read_config` is writable at runtime, so `echo 0 > /sys/module/excalibur_wmi/parameters/read_config`
+stops the optional request immediately. An unrecognised code — including `0`, which is what
+an absent firmware branch returns — is reported as "no board information", never as a
+guessed model. The Cooling page shows the board next to the temperature history.
+
+On this firmware the board request is answerable without touching the EC at all: the
+`GET 0x0205` branch writes the constant `1` (the NLXB profile code from the vendor's table),
+so read it as *the profile the firmware declares*, not as a hardware probe. The power mode
+request does read the EC (`ECRD(APMD)`), but it only reads.
+
+The power mode is **not** set by this application, and on Linux nothing else sets it either,
+so it shows whatever the EC currently holds — often a value left over from an earlier
+Windows session. It is reported as a diagnostic ("which mode is the EC in"), not as a
+control: the GUI has no power-mode switch.
+
+The **PC mode** page (its own sidebar entry, between Cooling and Device) has a selector for
+it, but the control only works while the driver is loaded with a second gate open
+(`power_write=1`, off by default):
+
+```sh
+# one-time, survives reboots:
+echo "options excalibur_wmi read_config=1 power_write=1" | sudo tee /etc/modprobe.d/excalibur.conf
+sudo modprobe -r excalibur_wmi && sudo modprobe excalibur_wmi
+```
+
+`power_write=1` is what makes the `power_mode` attribute writable (0666 instead of 0444), so
+the GUI can write it as your user. With the gate closed the attribute is read-only, the
+kernel refuses the write, and the page says so instead of failing silently.
+
+`SET 0x0300` is DSDT-verified to write `APMD` and the NVIDIA platform power tables and to
+**not** touch any fan register; the driver re-reads the value afterwards and fails the write
+if the firmware did not take it. Recovery is selecting *High performance* again, or a reboot
+— the firmware re-applies the stored mode from `APMD` at boot.
 
 ## Dev-only hooks (not part of the shipped app)
 

@@ -122,102 +122,122 @@
 </context>
 <context>
     <name>CoolingPage</name>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="78"/>
         <source>Collecting 60-second history…</source>
         <translation>60 saniyelik geçmiş toplanıyor…</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="80"/>
         <source>Fan data unavailable</source>
         <translation>Fan verisi kullanılamıyor</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="86"/>
         <source>Fan rising with temperature</source>
         <translation>Sıcaklıkla birlikte fan devri artıyor</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="88"/>
         <source>Fan active, temperature steady</source>
         <translation>Fan çalışıyor, sıcaklık sabit</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="90"/>
         <source>Fan easing as temperature falls</source>
         <translation>Sıcaklık düşerken fan devri azalıyor</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="92"/>
         <source>Fan easing, temperature steady</source>
         <translation>Fan devri azalıyor, sıcaklık sabit</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="94"/>
         <source>Temperature rising, fan steady</source>
         <translation>Sıcaklık artıyor, fan devri sabit</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="96"/>
         <source>Temperature falling, fan steady</source>
         <translation>Sıcaklık düşüyor, fan devri sabit</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="97"/>
         <source>Temperature and fan steady</source>
         <translation>Sıcaklık ve fan devri sabit</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="107"/>
         <source>Cooling</source>
         <translation>Soğutma</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="109"/>
         <source>How the cooling system responds to thermal load.</source>
         <translation>Soğutma sisteminin termal yüke verdiği yanıt.</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="118"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="119"/>
         <source>GPU</source>
         <translation>GPU</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="126"/>
         <source>Cooling data unavailable</source>
         <translation>Soğutma verisi kullanılamıyor</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="127"/>
         <source>The EXCALIBUR hardware interface is not currently available. History appears once the excalibur_wmi driver is loaded.</source>
         <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. Geçmiş, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="224"/>
         <location filename="../src/pages/coolingpage.cpp" line="310"/>
         <source>now</source>
         <translation>şimdi</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="238"/>
         <source>Temperature</source>
         <translation>Sıcaklık</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="240"/>
         <source>Fan speed</source>
         <translation>Fan devri</translation>
     </message>
+
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="311"/>
         <source>%1s ago</source>
         <translation>%1 sn önce</translation>
     </message>
+
 </context>
 <context>
     <name>DashboardPage</name>
@@ -848,6 +868,11 @@
         <translation>Soğutma</translation>
     </message>
     <message>
+        <location filename="../src/mainwindow.cpp" line="141"/>
+        <source>PC mode</source>
+        <translation>PC modu</translation>
+    </message>
+    <message>
         <location filename="../src/mainwindow.cpp" line="138"/>
         <location filename="../src/mainwindow.cpp" line="208"/>
         <source>Device</source>
@@ -892,6 +917,100 @@
         <translation>Çıkış</translation>
     </message>
 </context>
+<context>
+    <name>PcModePage</name>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="20"/>
+        <source>PC mode</source>
+        <translation>PC modu</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="22"/>
+        <source>The power profile the firmware currently holds, and a control to change it.</source>
+        <translation>Firmware'de duran güç profili ve onu değiştirme kontrolü.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="59"/>
+        <source>Unknown</source>
+        <translation>Bilinmiyor</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="60"/>
+        <source>High performance</source>
+        <translation>Yüksek performans</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="61"/>
+        <source>Gaming</source>
+        <translation>Oyun</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="62"/>
+        <source>Office</source>
+        <translation>Ofis</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="99"/>
+        <source>What it changes</source>
+        <translation>Neyi değiştirir</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="109"/>
+        <source>The profile is stored in the embedded controller and sets the platform power and thermal limits the firmware reports (720 / 240 / 160 for high performance, gaming and office). It does not command the fan: on this hardware there is no fan-speed command to send.</source>
+        <translation>Profil gömülü denetleyicide saklanır ve firmware'in bildirdiği platform güç ve termal limitlerini belirler (yüksek performans, oyun ve ofis için 720 / 240 / 160). Fanı kontrol etmez: bu donanımda gönderilebilecek bir fan hızı komutu yok.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="140"/>
+        <source>Board model: %1</source>
+        <translation>Anakart modeli: %1</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="155"/>
+        <source>PC mode unavailable</source>
+        <translation>PC modu kullanılamıyor</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="156"/>
+        <source>The EXCALIBUR hardware interface is not currently available. PC mode appears once the excalibur_wmi driver is loaded.</source>
+        <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. PC modu, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="193"/>
+        <source>Not changed: the driver is read-only. Load it with power_write=1 to allow PC mode changes.</source>
+        <translation>Değiştirilmedi: sürücü salt okunur. PC modu değişikliği için power_write=1 ile yükleyin.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="198"/>
+        <source>Not changed: the EC interface is not available.</source>
+        <translation>Değiştirilmedi: EC arayüzü kullanılamıyor.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="202"/>
+        <source>Not changed: the firmware refused the new mode.</source>
+        <translation>Değiştirilmedi: firmware yeni modu reddetti.</translation>
+    </message>
+
+    <message>
+        <location filename="../src/pages/pcmodepage.cpp" line="206"/>
+        <source>Not changed: the write failed.</source>
+        <translation>Değiştirilmedi: yazma başarısız oldu.</translation>
+    </message>
+</context>
+
 <context>
     <name>NavButton</name>
     <message>

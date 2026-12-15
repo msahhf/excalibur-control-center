@@ -76,6 +76,8 @@ add_executable(excalibur-control-center
     src/pages/dashboardpage.h
     src/pages/coolingpage.cpp
     src/pages/coolingpage.h
+    src/pages/pcmodepage.cpp
+    src/pages/pcmodepage.h
     src/pages/devicepage.cpp
     src/pages/devicepage.h
     src/pages/diagnosticspage.cpp
@@ -126,6 +128,8 @@ if(EXCALIBUR_BUILD_TESTS)
     enable_testing()
     add_executable(excalibur-tests
         tests/tests.cpp
+        src/hwmonclient.cpp
+        src/hwmonclient.h
         src/util/units.h
         src/util/sensorrange.h
         src/app/appstate.cpp

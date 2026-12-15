@@ -3,8 +3,10 @@
 //   * user-settings parsing and validation (app/usersettings.*)
 //   * thermal band classification / hysteresis / cooling state (app/appstate.*)
 //   * hwmon plausibility bounds (util/sensorrange.h)
+//   * hwmon device discovery / telemetry / board parsing (hwmonclient.*)
 //
-// No Qt event loop, no window, no sysfs access. Exit code 0 = all pass.
+// No Qt event loop, no window, no real sysfs access: the hwmon tests build a
+// throwaway tree in a temporary directory. Exit code 0 = all pass.
 //
 //   cmake -S gui -B build -DEXCALIBUR_BUILD_TESTS=ON && cmake --build build
 //   ./build/excalibur-tests          (or: ctest --test-dir build)
@@ -14,8 +16,14 @@
 
 #include "app/appstate.h"
 #include "app/usersettings.h"
+#include "hwmonclient.h"
 #include "util/sensorrange.h"
 #include "util/units.h"
+
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QTextStream>
 
 namespace {
 
@@ -53,6 +61,26 @@ void checkBand(AppState::Band got, AppState::Band want, const char *expr, int li
                      line, expr, static_cast<int>(got), static_cast<int>(want));
         ++g_failures;
     }
+}
+
+// --- helpers for the hwmon client tests -----------------------------------
+// These build a throwaway tree that mimics /sys/class/hwmon. Nothing here
+// touches the real sysfs.
+
+void writeFile(const QString &path, const QString &content)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Text))
+        return;
+    QTextStream(&f) << content;
+}
+
+QString makeHwmon(const QString &root, int index, const QString &name)
+{
+    const QString dir = root + QStringLiteral("/hwmon%1").arg(index);
+    QDir().mkpath(dir);
+    writeFile(dir + QStringLiteral("/name"), name + QLatin1Char('\n'));
+    return dir;
 }
 
 } // namespace
@@ -314,6 +342,123 @@ int main()
     CHECK(!SensorRange::fanRpmValid(SensorRange::kFanMinRpm - 1));
     CHECK(!SensorRange::fanRpmValid(SensorRange::kFanMaxRpm + 1));
     CHECK(!SensorRange::fanRpmValid(999999));
+
+    // --- hwmon client: discovery, telemetry and the optional board id --------
+    {
+        QTemporaryDir tmp;
+        CHECK(tmp.isValid());
+        const QString root = tmp.path();
+
+        // A decoy device with another name must be ignored: discovery is by
+        // name, never by a fixed hwmonN index.
+        makeHwmon(root, 0, QStringLiteral("acpitz"));
+        const QString dev = makeHwmon(root, 1, QStringLiteral("excalibur_g870"));
+        writeFile(dev + QStringLiteral("/temp1_input"), QStringLiteral("51000\n"));
+        writeFile(dev + QStringLiteral("/temp2_input"), QStringLiteral("44000\n"));
+        writeFile(dev + QStringLiteral("/fan1_input"), QStringLiteral("3580\n"));
+        writeFile(dev + QStringLiteral("/fan2_input"), QStringLiteral("3300\n"));
+
+        HwmonClient client(root);
+        CHECK(client.discover());
+        CHECK_STR(client.devicePath(), dev.toUtf8().constData());
+
+        ExcTelemetry t = client.read();
+        CHECK(t.deviceFound);
+        CHECK(t.cpuTempValid);
+        CHECK(t.gpuTempValid);
+        CHECK(t.cpuFanValid);
+        CHECK(t.gpuFanValid);
+        CHECK_NEAR(t.cpuTempC, 51.0); // millidegree -> Celsius
+        CHECK_NEAR(t.gpuTempC, 44.0);
+        CHECK(t.cpuFanRpm == 3580);
+        CHECK(t.gpuFanRpm == 3300);
+        CHECK_STR(t.cpuTempLabel, "CPU"); // no temp1_label -> fallback
+        CHECK(client.status(t) == ExcStatus::Connected);
+
+        // No board attribute -> no board claimed (this is the default state,
+        // because the optional driver read is off unless read_config > 0).
+        CHECK(!t.boardValid);
+        CHECK(t.boardName.isEmpty());
+
+        // A missing temperature keeps the rest usable: status becomes Degraded.
+        CHECK(QFile::remove(dev + QStringLiteral("/temp2_input")));
+        t = client.read();
+        CHECK(t.deviceFound);
+        CHECK(t.cpuTempValid);
+        CHECK(!t.gpuTempValid);
+        CHECK(client.status(t) == ExcStatus::Degraded);
+
+        // Board identity: the driver exposes board_id on the parent device.
+        QDir().mkpath(dev + QStringLiteral("/device"));
+        writeFile(dev + QStringLiteral("/device/board_id"), QStringLiteral("1\n"));
+        t = client.read();
+        CHECK(t.boardValid);
+        CHECK(t.boardId == 1);
+        CHECK_STR(t.boardName, "NLXB");
+
+        writeFile(dev + QStringLiteral("/device/board_id"), QStringLiteral("5\n"));
+        t = client.read();
+        CHECK(t.boardValid);
+        CHECK(t.boardId == 5);
+        CHECK_STR(t.boardName, "NLY");
+
+        // 0 is what an absent/unsupported firmware branch returns. It is not a
+        // model code, so it must be reported as "not known", never guessed.
+        writeFile(dev + QStringLiteral("/device/board_id"), QStringLiteral("0\n"));
+        t = client.read();
+        CHECK(!t.boardValid);
+        CHECK(t.boardName.isEmpty());
+
+        // A code the vendor table does not define is equally unreportable.
+        writeFile(dev + QStringLiteral("/device/board_id"), QStringLiteral("9\n"));
+        t = client.read();
+        CHECK(!t.boardValid);
+
+        // Unreadable/empty attribute (e.g. the driver answers -EOPNOTSUPP).
+        writeFile(dev + QStringLiteral("/device/board_id"), QString());
+        t = client.read();
+        CHECK(!t.boardValid);
+
+        // EC power mode: only the vendor's 0..2 range is reported.
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("2\n"));
+        t = client.read();
+        CHECK(t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::Office);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("0\n"));
+        t = client.read();
+        CHECK(t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::HighPerformance);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("1\n"));
+        t = client.read();
+        CHECK(t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::Gaming);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("3\n"));
+        t = client.read();
+        CHECK(!t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::Unknown);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QString());
+        t = client.read();
+        CHECK(!t.powerModeValid);
+
+        // The two fields are independent: an unreadable power mode must not
+        // hide a board that was read successfully.
+        writeFile(dev + QStringLiteral("/device/board_id"), QStringLiteral("1\n"));
+        t = client.read();
+        CHECK(t.boardValid);
+        CHECK(!t.powerModeValid);
+
+        // An absent device is Disconnected, and read() must not invent values.
+        HwmonClient missing(root + QStringLiteral("/does-not-exist"));
+        CHECK(!missing.discover());
+        const ExcTelemetry none = missing.read();
+        CHECK(!none.deviceFound);
+        CHECK(!none.cpuTempValid);
+        CHECK(missing.status(none) == ExcStatus::Disconnected);
+    }
 
     if (g_failures == 0) {
         std::printf("all tests passed\n");
