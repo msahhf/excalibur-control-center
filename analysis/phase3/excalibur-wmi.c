@@ -20,23 +20,29 @@
  *
  * OPSIYONEL kart/model okumasi (read_config) — yine YALNIZCA GET:
  *   GET 0xFA00 / a1 = 0x0205 -> a2 = kart/model kodu (1=NLXB 2=NLZD 3=NLZE 4/5=NLY)
- * Bu dalin DSDT karsiligi projenin Faz I analizinde cikarilmistir
- * (analysis/resources/acpi/DSDT.dsl; WSAA icinde GWF1==0x0205 dalinda yalnizca
- * veri uretimi var, ECWT yok). Ancak:
- *   (a) o kanit dosyasi bu makinede artik yok (DSDT yalniz root tarafindan okunur),
- *   (b) bu kod bu makinede DAHA ONCE HIC gonderilmedi,
- * bu yuzden varsayilan KAPALIDIR (read_config=0) ve yeni WMI trafigi olusmaz.
+ * DSDT ILE DOGRULANDI (2026-12-15; dsdt.aml sha256
+ * fa597618306944a626da870f5d9d83ac000ed1ff402e174f9a7c063cd6fc54de, iasl 20260930):
+ * WSAA icinde GWF1==0x0205 dali yalnizca "DAT0 = 0; DAT1 = 0; DAT2 = 1" yazar —
+ * hicbir ECRD/ECWT cagrisi yoktur. Ayrica GET zincirinin sonunda Else YOKTUR;
+ * yani taninmayan bir GET kodu hicbir sey yapmaz (ne EC okumasi ne yazmasi).
+ * Buna ragmen bu kod bu makinede DAHA ONCE HIC gonderilmedi, bu yuzden varsayilan
+ * KAPALIDIR (read_config=0) ve yeni WMI trafigi olusmaz.
  *   modprobe excalibur-wmi read_config=1   # yukleme aninda bir kez
  *   modprobe excalibur-wmi read_config=2   # yalniz attribute okundukca (30 sn cache)
  * Sonuc sysfs'te salt-okuma 'board_id' attribute'u olarak gorunur. Hicbir SET
  * (0xFB00) yolu, hicbir ECWT cagrisi yoktur.
  *
- * NEDEN 0x0205/0x0206 DEGIL DE YALNIZ 0x0205: kart kodu okunamazsa (dal yoksa)
- * a2 = 0 doner ve 0 gecerli bir model kodu OLMADIGI icin "bilinmiyor" olarak
- * gosterilir; yani basarisiz okuma YANLIS BIR IDDIA uretemez. Fan kontrol
- * sahipligini (0x0206) ve guc modunu (0x0300) bilerek DISARIDA BIRAKTIK: bu
- * BIOS'ta 0x0206 dalinin bulunmadigi, 0x0300'de ise 0 degerinin hem "yok" hem
- * "High performance" anlamina geldigi icin dogrulanamayan bir etiket uretir.
+ * NEDEN YALNIZ 0x0205:
+ *   * GET 0x0206 (fan kontrol durumu) bu BIOS'ta YOKTUR (DSDT'de dali yok, dal
+ *     yoksa a2 = 0 doner ve "firmware kontrol ediyor" diye yanlis okunurdu).
+ *   * GET 0x0300 (guc modu) dali VARDIR ve yalnizca ECRD(APMD) okur; ancak bu
+ *     degeri Linux'ta biz belirlemiyoruz (powerprofilesctl ayri bir katman) ve
+ *     EC'nin APMD'si onceki bir Windows oturumundan kalmis olabilir; "gecerli guc
+ *     modu" diye gostermek yaniltici olur. Ayri bir turda konusulur.
+ *   * GET 0x0205'te ise a2 sabittir (1) ve 0 gecerli bir model kodu olmadigi icin
+ *     dalin yoklugu/yoklugu "bilinmiyor"a duser: basarisiz okuma YANLIS BIR IDDIA
+ *     uretemez. Firmware'in sabit yazdigi bir profil kodu oldugu icin donanim
+ *     yoklamasi degil, "firmware'in beyan ettigi profil" olarak okunmalidir.
  *
  * hwmon eslemesi (read-only):
  *   temp1_input = a2 * 1000 (CPU, milidegree)   fan1_input = a4 (CPU fan, RPM)

@@ -124,10 +124,12 @@ to test parsing/status logic against a fake tree; it does not affect hardware.
 Power mode, keyboard RGB, fan boost, manual fan control — intentionally absent.
 
 Manual fan control has no firmware path on this BIOS: in the DSDT `WSAA` method the
-`SET 0x205` (fan duty) branch is empty, and the fan-control *status* read (`GET 0x0206`)
-has no branch at all. That finding comes from the project's Phase I **static** analysis of
-a disassembled `DSDT.aml`, not from a live write test — no write has ever been sent to the
-EC from this project.
+`SET 0x205` (fan duty) branch is **empty** (`ElseIf ((GWF1 == 0x0205)){}`), and neither the
+fan-control *enable* write (`SET 0x0206`) nor the fan-control *status* read (`GET 0x0206`)
+has a branch at all. This is a static reading of this machine's own DSDT — `dsdt.aml`
+sha256 `fa597618306944a626da870f5d9d83ac000ed1ff402e174f9a7c063cd6fc54de`, re-disassembled
+on 2026-12-15 — not a live write test. No write has ever been sent to the EC from this
+project, and the fan page of the vendor Windows tool cannot be doing anything here either.
 
 ## Optional read-only board identity
 
@@ -150,6 +152,11 @@ cat /sys/class/hwmon/hwmon*/device/cfg_errors    # expected 0
 stops the optional request immediately. An unrecognised code — including `0`, which is what
 an absent firmware branch returns — is reported as "no board information", never as a
 guessed model. The Cooling page shows the board next to the temperature history.
+
+On this firmware the request is answerable without touching the EC at all: the `GET 0x0205`
+branch writes the constant `1` (the NLXB profile code from the vendor's table), so read it
+as *the profile the firmware declares*, not as a hardware probe. The branch is listed here
+because it is still a request this project had never sent.
 
 ## Dev-only hooks (not part of the shipped app)
 
