@@ -419,6 +419,38 @@ int main()
         t = client.read();
         CHECK(!t.boardValid);
 
+        // EC power mode: only the vendor's 0..2 range is reported.
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("2\n"));
+        t = client.read();
+        CHECK(t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::Office);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("0\n"));
+        t = client.read();
+        CHECK(t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::HighPerformance);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("1\n"));
+        t = client.read();
+        CHECK(t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::Gaming);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QStringLiteral("3\n"));
+        t = client.read();
+        CHECK(!t.powerModeValid);
+        CHECK(t.powerMode == ExcPowerMode::Unknown);
+
+        writeFile(dev + QStringLiteral("/device/power_mode"), QString());
+        t = client.read();
+        CHECK(!t.powerModeValid);
+
+        // The two fields are independent: an unreadable power mode must not
+        // hide a board that was read successfully.
+        writeFile(dev + QStringLiteral("/device/board_id"), QStringLiteral("1\n"));
+        t = client.read();
+        CHECK(t.boardValid);
+        CHECK(!t.powerModeValid);
+
         // An absent device is Disconnected, and read() must not invent values.
         HwmonClient missing(root + QStringLiteral("/does-not-exist"));
         CHECK(!missing.discover());

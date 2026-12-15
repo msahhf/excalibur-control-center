@@ -150,6 +150,18 @@ ExcTelemetry HwmonClient::read() const
         }
     }
 
+    // Optional EC power mode. Only the vendor's 0..2 range is reported; anything
+    // else stays "unknown" instead of being shown as a guessed profile.
+    const QString pm = readString(p + QStringLiteral("device/power_mode"));
+    if (!pm.isEmpty()) {
+        bool ok = false;
+        const int mode = pm.toInt(&ok);
+        if (ok && mode >= 0 && mode <= 2) {
+            t.powerMode = static_cast<ExcPowerMode>(mode);
+            t.powerModeValid = true;
+        }
+    }
+
     return t;
 }
 

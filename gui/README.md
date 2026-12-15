@@ -131,11 +131,15 @@ sha256 `fa597618306944a626da870f5d9d83ac000ed1ff402e174f9a7c063cd6fc54de`, re-di
 on 2026-12-15 — not a live write test. No write has ever been sent to the EC from this
 project, and the fan page of the vendor Windows tool cannot be doing anything here either.
 
-## Optional read-only board identity
+## Optional read-only firmware facts
 
-The driver can issue one additional **read-only** request, `GET 0x0205`, which returns the
-board/model code (1 = NLXB, 2 = NLZD, 3 = NLZE, 4/5 = NLY). It is **off by default**
-because this request has never been sent on a real machine before:
+The driver can issue two additional **read-only** requests:
+
+- `GET 0x0205` → the board/model profile code (1 = NLXB, 2 = NLZD, 3 = NLZE, 4/5 = NLY);
+- `GET 0x0300` → the EC power mode (`APMD`; the vendor tool maps 0 = high performance,
+  1 = gaming, 2 = office).
+
+Both are **off by default** because neither has been sent on a real machine before:
 
 ```sh
 sudo modprobe -r excalibur_wmi
@@ -145,6 +149,7 @@ sudo modprobe excalibur_wmi read_config=2   # refresh (30 s cache) while the fil
 
 ```sh
 cat /sys/class/hwmon/hwmon*/device/board_id      # e.g. 1
+cat /sys/class/hwmon/hwmon*/device/power_mode    # 0 / 1 / 2
 cat /sys/class/hwmon/hwmon*/device/cfg_errors    # expected 0
 ```
 
@@ -153,10 +158,15 @@ stops the optional request immediately. An unrecognised code — including `0`, 
 an absent firmware branch returns — is reported as "no board information", never as a
 guessed model. The Cooling page shows the board next to the temperature history.
 
-On this firmware the request is answerable without touching the EC at all: the `GET 0x0205`
-branch writes the constant `1` (the NLXB profile code from the vendor's table), so read it
-as *the profile the firmware declares*, not as a hardware probe. The branch is listed here
-because it is still a request this project had never sent.
+On this firmware the board request is answerable without touching the EC at all: the
+`GET 0x0205` branch writes the constant `1` (the NLXB profile code from the vendor's table),
+so read it as *the profile the firmware declares*, not as a hardware probe. The power mode
+request does read the EC (`ECRD(APMD)`), but it only reads.
+
+The power mode is **not** set by this application, and on Linux nothing else sets it either,
+so it shows whatever the EC currently holds — often a value left over from an earlier
+Windows session. It is reported as a diagnostic ("which mode is the EC in"), not as a
+control: writing it is the `SET 0x0300` path, which this driver does not implement.
 
 ## Dev-only hooks (not part of the shipped app)
 

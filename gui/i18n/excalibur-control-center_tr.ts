@@ -123,9 +123,29 @@
 <context>
     <name>CoolingPage</name>
     <message>
-        <location filename="../src/pages/coolingpage.cpp" line="110"/>
-        <source>Fan curve table the vendor software selects for this board.</source>
-        <translation>Satıcı yazılımının bu kart için seçtiği fan eğrisi tablosu.</translation>
+        <location filename="../src/pages/coolingpage.cpp" line="196"/>
+        <source>Read from the firmware (read-only). This app never changes the power mode.</source>
+        <translation>Firmware'den okunur (salt okunur). Bu uygulama güç modunu değiştirmez.</translation>
+    </message>
+    <message>
+        <location filename="../src/pages/coolingpage.cpp" line="112"/>
+        <source>High performance</source>
+        <translation>Yüksek performans</translation>
+    </message>
+    <message>
+        <location filename="../src/pages/coolingpage.cpp" line="114"/>
+        <source>Gaming</source>
+        <translation>Oyun</translation>
+    </message>
+    <message>
+        <location filename="../src/pages/coolingpage.cpp" line="116"/>
+        <source>Office</source>
+        <translation>Ofis</translation>
+    </message>
+    <message>
+        <location filename="../src/pages/coolingpage.cpp" line="199"/>
+        <source>EC power mode: %1</source>
+        <translation>EC güç modu: %1</translation>
     </message>
     <message>
         <location filename="../src/pages/coolingpage.cpp" line="188"/>

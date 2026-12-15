@@ -2,6 +2,18 @@
 
 #include <QString>
 
+// EC power mode reported by the firmware (GET 0x0300, a2 = APMD). The vendor
+// tool maps 0/1/2 to its power profiles. This application never sets it, so the
+// value is whatever the EC currently holds — often from an earlier session of
+// the other OS, or the firmware default.
+enum class ExcPowerMode
+{
+    Unknown = -1,
+    HighPerformance = 0,
+    Gaming = 1,
+    Office = 2
+};
+
 // Read-only telemetry snapshot discovered from a Linux hwmon device.
 struct ExcTelemetry
 {
@@ -29,6 +41,11 @@ struct ExcTelemetry
     bool boardValid = false;
     int boardId = 0;   // 1 = NLXB, 2 = NLZD, 3 = NLZE, 4/5 = NLY
     QString boardName; // display name for boardId, empty when unknown
+
+    // Optional EC power mode (same driver gate). Unset when the driver does not
+    // report it, or reports a value outside the vendor's 0..2 range.
+    bool powerModeValid = false;
+    ExcPowerMode powerMode = ExcPowerMode::Unknown;
 };
 
 enum class ExcStatus

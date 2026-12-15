@@ -14,6 +14,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QStackedWidget>
+#include <QStringList>
 #include <QVBoxLayout>
 
 namespace {
@@ -97,6 +98,23 @@ QString relationText(const QVector<HistorySample> &h, bool cpu)
     return QCoreApplication::translate("CoolingPage", "Temperature and fan steady");
 }
 
+// Vendor mapping for the EC power mode byte. Unknown stays empty so the caller
+// can omit the field instead of printing a guess.
+QString powerModeLabel(ExcPowerMode mode)
+{
+    switch (mode) {
+    case ExcPowerMode::HighPerformance:
+        return QCoreApplication::translate("CoolingPage", "High performance");
+    case ExcPowerMode::Gaming:
+        return QCoreApplication::translate("CoolingPage", "Gaming");
+    case ExcPowerMode::Office:
+        return QCoreApplication::translate("CoolingPage", "Office");
+    case ExcPowerMode::Unknown:
+        break;
+    }
+    return QString();
+}
+
 } // namespace
 
 CoolingPage::CoolingPage(QWidget *parent)
@@ -108,12 +126,12 @@ CoolingPage::CoolingPage(QWidget *parent)
     root->addWidget(PageUtils::pageSubtitle(
         tr("How the cooling system responds to thermal load.")));
 
-    // Optional board identity, read from the firmware by the driver (one extra
-    // read-only GET). Hidden entirely when the driver does not report it, so
-    // the page never invents a model.
+    // Optional firmware facts, read by the driver behind its off-by-default
+    // gate: the board profile code and the EC power mode. Hidden entirely when
+    // the driver does not report them, so the page never invents a value.
     m_board = new QLabel;
     m_board->setFont(Theme::font(10, QFont::Medium));
-    m_board->setToolTip(tr("Fan curve table the vendor software selects for this board."));
+    m_board->setToolTip(tr("Read from the firmware (read-only). This app never changes the power mode."));
     {
         QPalette p = m_board->palette();
         p.setColor(QPalette::WindowText, Theme::textMuted());
@@ -276,11 +294,21 @@ CoolingPage::Section CoolingPage::makeSection(const QString &identity)
 
 void CoolingPage::setTelemetry(const TelemetrySnapshot &s, const QVector<HistorySample> &history)
 {
-    // Board identity first: it is independent of the connection state, and it
-    // must not linger when the device disappears.
-    const bool showBoard = s.boardValid && s.status != AppState::Status::Disconnected;
-    m_board->setText(showBoard ? tr("Board model: %1").arg(s.boardName) : QString());
-    m_board->setVisible(showBoard);
+    // Firmware facts first: they are independent of the connection state, and
+    // they must not linger once the device disappears. Each field is shown only
+    // when the driver actually reported it.
+    QStringList info;
+    if (s.status != AppState::Status::Disconnected) {
+        if (s.boardValid)
+            info << tr("Board model: %1").arg(s.boardName);
+        if (s.powerModeValid) {
+            const QString mode = powerModeLabel(s.powerMode);
+            if (!mode.isEmpty())
+                info << tr("EC power mode: %1").arg(mode);
+        }
+    }
+    m_board->setText(info.join(QStringLiteral(" \u00B7 ")));
+    m_board->setVisible(!info.isEmpty());
 
     if (s.status == AppState::Status::Disconnected) {
         m_bands.reset();

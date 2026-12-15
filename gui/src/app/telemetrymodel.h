@@ -38,6 +38,10 @@ struct TelemetrySnapshot {
     // unset when the driver does not report a known board code.
     bool boardValid = false;
     QString boardName;
+
+    // Optional EC power mode (same gate). Unset when not reported.
+    bool powerModeValid = false;
+    ExcPowerMode powerMode = ExcPowerMode::Unknown;
 };
 
 // One history tick (1 sample/second). Kept in memory only; session only.

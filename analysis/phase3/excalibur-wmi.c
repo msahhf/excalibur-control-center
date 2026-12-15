@@ -18,31 +18,32 @@
  * yalnizca OKUMA dalini calistirir (istegi BUFF'e yazip EC'den okur); baska komut
  * (herhangi bir SET) gonderilmez. Bu yuzden salt-okuma icin guvenlidir.
  *
- * OPSIYONEL kart/model okumasi (read_config) — yine YALNIZCA GET:
- *   GET 0xFA00 / a1 = 0x0205 -> a2 = kart/model kodu (1=NLXB 2=NLZD 3=NLZE 4/5=NLY)
+ * OPSIYONEL yapilandirma okumalari (read_config) — yine YALNIZCA GET:
+ *   GET 0xFA00 / a1 = 0x0205 -> a2 = kart/model profili (1 = NLXB)
+ *   GET 0xFA00 / a1 = 0x0300 -> a2 = EC guc modu (APMD; 0=HighPerf 1=Gaming 2=Office)
  * DSDT ILE DOGRULANDI (2026-12-15; dsdt.aml sha256
  * fa597618306944a626da870f5d9d83ac000ed1ff402e174f9a7c063cd6fc54de, iasl 20260930):
- * WSAA icinde GWF1==0x0205 dali yalnizca "DAT0 = 0; DAT1 = 0; DAT2 = 1" yazar —
- * hicbir ECRD/ECWT cagrisi yoktur. Ayrica GET zincirinin sonunda Else YOKTUR;
- * yani taninmayan bir GET kodu hicbir sey yapmaz (ne EC okumasi ne yazmasi).
- * Buna ragmen bu kod bu makinede DAHA ONCE HIC gonderilmedi, bu yuzden varsayilan
- * KAPALIDIR (read_config=0) ve yeni WMI trafigi olusmaz.
+ *   * 0x0205 dali yalnizca "DAT0 = 0; DAT1 = 0; DAT2 = 1" yazar; hicbir
+ *     ECRD/ECWT cagrisi yoktur (EC'ye hic dokunmaz).
+ *   * 0x0300 dali yalnizca "DAT2 = ECRD(APMD)" okur.
+ *   * GET zincirinin sonunda Else YOKTUR: taninmayan bir GET kodu hicbir sey
+ *     yapmaz (ne EC okumasi ne yazmasi).
+ * Buna ragmen bu iki kod bu makinede DAHA ONCE HIC gonderilmedi, bu yuzden
+ * varsayilan KAPALIDIR (read_config=0) ve yeni WMI trafigi olusmaz.
  *   modprobe excalibur-wmi read_config=1   # yukleme aninda bir kez
  *   modprobe excalibur-wmi read_config=2   # yalniz attribute okundukca (30 sn cache)
- * Sonuc sysfs'te salt-okuma 'board_id' attribute'u olarak gorunur. Hicbir SET
- * (0xFB00) yolu, hicbir ECWT cagrisi yoktur.
+ * Sonuc sysfs'te salt-okuma 'board_id' ve 'power_mode' attribute'lari olarak
+ * gorunur. Hicbir SET (0xFB00) yolu, hicbir ECWT cagrisi yoktur.
  *
- * NEDEN YALNIZ 0x0205:
- *   * GET 0x0206 (fan kontrol durumu) bu BIOS'ta YOKTUR (DSDT'de dali yok, dal
- *     yoksa a2 = 0 doner ve "firmware kontrol ediyor" diye yanlis okunurdu).
- *   * GET 0x0300 (guc modu) dali VARDIR ve yalnizca ECRD(APMD) okur; ancak bu
- *     degeri Linux'ta biz belirlemiyoruz (powerprofilesctl ayri bir katman) ve
- *     EC'nin APMD'si onceki bir Windows oturumundan kalmis olabilir; "gecerli guc
- *     modu" diye gostermek yaniltici olur. Ayri bir turda konusulur.
- *   * GET 0x0205'te ise a2 sabittir (1) ve 0 gecerli bir model kodu olmadigi icin
- *     dalin yoklugu/yoklugu "bilinmiyor"a duser: basarisiz okuma YANLIS BIR IDDIA
- *     uretemez. Firmware'in sabit yazdigi bir profil kodu oldugu icin donanim
- *     yoklamasi degil, "firmware'in beyan ettigi profil" olarak okunmalidir.
+ * KAPSAM DISI (DSDT ile dogrulandi):
+ *   * GET/SET 0x0206: bu BIOS'ta dal YOK; okunsa a2 = 0 doner ve "firmware
+ *     kontrol ediyor" diye yanlis okunurdu.
+ *   * SET 0x0205 (fan duty): dal BOS — manual fan kontrolu bu BIOS'ta yok.
+ *   * SET 0x0300 (guc modu yazma): dal var ama bu surucu YAZMAZ; guc modunu
+ *     degistirmek bir yazma islemidir ve ayri onay ister.
+ *   * 0x0205'te a2 sabittir (1) ve 0 gecerli bir model kodu olmadigi icin
+ *     basarisiz okuma yanlis bir iddia uretemez; bu yuzden "firmware'in beyan
+ *     ettigi profil" olarak okunur, donanim yoklamasi degil.
  *
  * hwmon eslemesi (read-only):
  *   temp1_input = a2 * 1000 (CPU, milidegree)   fan1_input = a4 (CPU fan, RPM)
@@ -72,10 +73,11 @@
 #define EXC_RESP_LEN	32
 
 #define EXC_CODE_BOARD	0x0205	/* GET: a2 = kart/model kodu */
+#define EXC_CODE_POWER	0x0300	/* GET: a2 = EC guc modu (APMD) */
 #define EXC_CFG_TTL_MS	30000	/* yapilandirma GET cache penceresi */
 
 /*
- * Yeni GET kodu (0x0205) bu makinede henuz gonderilmedigi icin varsayilan
+ * Bu iki GET kodu bu makinede daha once gonderilmedigi icin varsayilan
  * KAPALIDIR. 0 = kapali, 1 = yukleme aninda bir kez, 2 = periyodik (30 sn).
  * Calisma aninda yazilabilir: `echo 0 > .../parameters/read_config` aninda
  * durdurur (kill switch).
@@ -83,8 +85,8 @@
 static int read_config = 0;
 module_param(read_config, int, 0644);
 MODULE_PARM_DESC(read_config,
-	"Optional read-only GET 0x0205: 0=off (default), 1=once at load, 2=periodic. "
-	"Writable at runtime; echo 0 into it stops the optional request immediately");
+	"Optional read-only GET 0x0205/0x0300: 0=off (default), 1=once at load, "
+	"2=periodic. Writable at runtime; echo 0 into it stops them immediately");
 
 struct excalibur_data {
 	struct wmi_device *wdev;
@@ -96,11 +98,15 @@ struct excalibur_data {
 	u16 cpu_fan;		/* a4 : CPU fan tach (LIKELY RPM)  */
 	u16 gpu_fan;		/* a5 : GPU fan tach (LIKELY RPM)  */
 
-	/* Opsiyonel kart/model okumasi (read_config > 0 iken doldurulur) */
+	/* Opsiyonel yapilandirma okumalari (read_config > 0 iken doldurulur) */
 	unsigned long cfg_next;		/* jiffies: sonraki denemeye izin verilen an */
-	bool cfg_valid;
+	int cfg_last_error;		/* son denemenin sonucu (0 = basarili) */
+	bool cfg_shot;			/* mod 1: yukleme anindaki okuma yapildi */
+	bool board_valid;
+	bool power_valid;
 	u32 cfg_errors;		/* basarisiz GET sayaci (teshis) */
 	u8 board_id;		/* GET 0x205 a2 : kart/model kodu */
+	u8 power_mode;		/* GET 0x300 a2 : EC guc modu (APMD) */
 };
 
 static inline u16 exc_le16(const u8 *p)
@@ -196,23 +202,37 @@ static int excalibur_get(struct wmi_device *wdev, u16 code, u8 *out)
 	return 0;
 }
 
-/* Ortak kart kodu okuyucusu (GET 0x0205). Basariliysa 0 dondurur. */
-static int excalibur_read_board(struct excalibur_data *d)
+/*
+ * Iki yapilandirma GET'ini sirayla gonderir. Alanlar bagimsizdir: biri
+ * basarisiz olursa digeri yine de saklanir; donus degeri son hatadir.
+ */
+static int excalibur_read_config(struct excalibur_data *d)
 {
 	u8 buf[EXC_RESP_LEN];
-	int ret;
+	int ret, err = 0;
 
 	lockdep_assert_held(&d->lock);
 
 	ret = excalibur_get(d->wdev, EXC_CODE_BOARD, buf);
 	if (ret) {
 		d->cfg_errors++;
-		return ret;
+		err = ret;
+	} else {
+		d->board_id = buf[4];	/* a2 (offset 4, little-endian u32 alan) */
+		d->board_valid = true;
 	}
 
-	d->board_id = buf[4];		/* a2 (offset 4, little-endian u32 alan) */
-	d->cfg_valid = true;
-	return 0;
+	ret = excalibur_get(d->wdev, EXC_CODE_POWER, buf);
+	if (ret) {
+		d->cfg_errors++;
+		if (!err)
+			err = ret;
+	} else {
+		d->power_mode = buf[4];	/* a2 */
+		d->power_valid = true;
+	}
+
+	return err;
 }
 
 /*
@@ -237,17 +257,16 @@ static int excalibur_ensure_config(struct excalibur_data *d)
 	if (mode <= 0)
 		return -EOPNOTSUPP;
 
-	/* Mod 1 (tek atis): yukleme aninda alinan deger kalici olarak gecerli. */
-	if (d->cfg_valid && mode == 1)
+	/* Mod 1 (tek atis): yukleme aninda alinan degerler kalici olarak gecerli. */
+	if (mode == 1 && d->cfg_shot)
 		return 0;
 
 	if (time_before(jiffies, d->cfg_next))
-		/* Onceki deneme basarisizsa ve bekleme penceresi suruyorsa
-		 * userspace'e "veri yok" denir (-ENODATA); -EAGAIN sysfs
-		 * gelenegine aykiri olurdu. */
-		return d->cfg_valid ? 0 : -ENODATA;
+		return d->cfg_last_error;
 
-	ret = excalibur_read_board(d);
+	d->cfg_shot = true;
+	ret = excalibur_read_config(d);
+	d->cfg_last_error = ret;
 	d->cfg_next = jiffies + msecs_to_jiffies(EXC_CFG_TTL_MS);
 	return ret;
 }
@@ -264,11 +283,36 @@ static ssize_t board_id_show(struct device *dev, struct device_attribute *attr,
 	mutex_lock(&d->lock);
 	ret = excalibur_ensure_config(d);
 	if (!ret)
-		ret = sysfs_emit(buf, "%u\n", d->board_id);
+		ret = d->board_valid ? sysfs_emit(buf, "%u\n", d->board_id)
+				     : -ENODATA;
 	mutex_unlock(&d->lock);
 	return ret;
 }
 static DEVICE_ATTR_RO(board_id);
+
+/*
+ * EC guc modu (APMD). Bu degeri bu surucu SET ETMEZ; EC'de hangi deger
+ * duruyorsa (genelde son Windows oturumundan veya firmware varsayilanindan)
+ * onu gosterir.
+ */
+static ssize_t power_mode_show(struct device *dev, struct device_attribute *attr,
+			       char *buf)
+{
+	struct excalibur_data *d = dev_get_drvdata(dev);
+	int ret;
+
+	if (!d)
+		return -ENODEV;
+
+	mutex_lock(&d->lock);
+	ret = excalibur_ensure_config(d);
+	if (!ret)
+		ret = d->power_valid ? sysfs_emit(buf, "%u\n", d->power_mode)
+				     : -ENODATA;
+	mutex_unlock(&d->lock);
+	return ret;
+}
+static DEVICE_ATTR_RO(power_mode);
 
 /* Basarisiz GET sayaci: 0 beklenir; artiyorsa okuma saglikli degil. */
 static ssize_t cfg_errors_show(struct device *dev, struct device_attribute *attr,
@@ -289,6 +333,7 @@ static DEVICE_ATTR_RO(cfg_errors);
 
 static struct attribute *excalibur_cfg_attrs[] = {
 	&dev_attr_board_id.attr,
+	&dev_attr_power_mode.attr,
 	&dev_attr_cfg_errors.attr,
 	NULL
 };
@@ -393,7 +438,7 @@ static int excalibur_probe(struct wmi_device *wdev, const void *context)
 {
 	struct excalibur_data *d;
 	struct device *hwmon;
-	int ret;
+	int ret, board, power;
 
 	d = devm_kzalloc(&wdev->dev, sizeof(*d), GFP_KERNEL);
 	if (!d)
@@ -427,13 +472,16 @@ static int excalibur_probe(struct wmi_device *wdev, const void *context)
 	if (read_config >= 1) {
 		mutex_lock(&d->lock);
 		ret = excalibur_ensure_config(d);
+		board = d->board_valid ? d->board_id : -1;
+		power = d->power_valid ? d->power_mode : -1;
 		mutex_unlock(&d->lock);
 		if (ret)
 			dev_warn(&wdev->dev,
-				 "optional board GET 0x0205 failed: %d\n", ret);
-		else
-			dev_info(&wdev->dev, "board_id (GET 0x0205) = %u\n",
-				 d->board_id);
+				 "optional config GET failed: %d (cfg_errors=%u)\n",
+				 ret, d->cfg_errors);
+		dev_info(&wdev->dev,
+			 "optional config: board_id=%d power_mode=%d\n",
+			 board, power);
 	}
 
 	dev_info(&wdev->dev,
