@@ -35,6 +35,12 @@
  * Sonuc sysfs'te salt-okuma 'board_id' ve 'power_mode' attribute'lari olarak
  * gorunur. Hicbir SET (0xFB00) yolu, hicbir ECWT cagrisi yoktur.
  *
+ * YAZMA YOLU (power_write=1, varsayilan KAPALI): 'power_mode' attribute'una
+ * 0/1/2 yazmak tek bir SET 0x0300 gonderir (ECWT(APMD) + NPCF guc tablolari +
+ * Notify). Fan register'larina dokunmaz; yazma sonrasi deger geri okunarak
+ * dogrulanir ve firmware reddederse (GWSS=0x10) -EIO doner. Kapi kapaliyken
+ * store -EPERM ile reddedilir.
+ *
  * KAPSAM DISI (DSDT ile dogrulandi):
  *   * GET/SET 0x0206: bu BIOS'ta dal YOK; okunsa a2 = 0 doner ve "firmware
  *     kontrol ediyor" diye yanlis okunurdu.
@@ -57,6 +63,7 @@
 
 #include <linux/module.h>
 #include <linux/kernel.h>
+#include <linux/kstrtox.h>
 #include <linux/slab.h>
 #include <linux/mutex.h>
 #include <linux/jiffies.h>
@@ -87,6 +94,17 @@ module_param(read_config, int, 0644);
 MODULE_PARM_DESC(read_config,
 	"Optional read-only GET 0x0205/0x0300: 0=off (default), 1=once at load, "
 	"2=periodic. Writable at runtime; echo 0 into it stops them immediately");
+
+/*
+ * YAZMA KAPISI. Varsayilan KAPALI. Acik olmadikca power_mode attribute'una
+ * yazmak -EPERM ile reddedilir; yani surucu yuklu olsa bile kazara yazma olmaz.
+ * Acildiginda bile yalnizca 0..2 degerleri ve tek bir SET 0x0300 gonderilir.
+ */
+static bool power_write;
+module_param(power_write, bool, 0644);
+MODULE_PARM_DESC(power_write,
+	"Allow SET 0x0300 power-mode writes (0=off, the default). Enabling it lets "
+	"root change the EC power profile; there is no fan-duty write either way");
 
 struct excalibur_data {
 	struct wmi_device *wdev;
@@ -291,9 +309,79 @@ static ssize_t board_id_show(struct device *dev, struct device_attribute *attr,
 static DEVICE_ATTR_RO(board_id);
 
 /*
- * EC guc modu (APMD). Bu degeri bu surucu SET ETMEZ; EC'de hangi deger
- * duruyorsa (genelde son Windows oturumundan veya firmware varsayilanindan)
- * onu gosterir.
+ * SET 0x0300: guc modunu yazar (a2 = 0/1/2). DSDT'de dali vardir:
+ * ECWT(APMD) + NPCF guc tablolari + Notify(NPCF, IETM). Fan register'larina
+ * DOKUNMAZ. Cagri sirasinda d->lock tutulmalidir.
+ */
+static int excalibur_set_power(struct excalibur_data *d, u8 mode)
+{
+	u8 req[EXC_RESP_LEN] = { 0 };
+	u8 chk[EXC_RESP_LEN];
+	struct wmi_buffer in = { .length = sizeof(req), .data = req };
+	struct wmi_buffer out = { 0 };
+	int ret;
+
+	lockdep_assert_held(&d->lock);
+
+	req[0] = 0x00;			/* a0 = 0xFB00 : SET (little-endian) */
+	req[1] = 0xFB;
+	req[2] = 0x00;			/* a1 = 0x0300 */
+	req[3] = 0x03;
+	req[4] = mode;			/* a2 = guc modu (u32 alan) */
+
+	ret = wmidev_set_block(d->wdev, EXC_INSTANCE, &in);
+	if (ret < 0) {
+		dev_err_ratelimited(&d->wdev->dev, "set_block(SET 0x0300) failed: %d\n",
+				    ret);
+		return ret;
+	}
+
+	/* Islemeyi ACPI tarafinda tamamla ve firmware hata bayragini oku:
+	 * GWSS == 0x10 ise WQAA, DAT0 = 0x1000 yazar. */
+	ret = wmidev_query_block(d->wdev, EXC_INSTANCE, &out, EXC_RESP_LEN);
+	if (ret < 0) {
+		dev_err_ratelimited(&d->wdev->dev, "query_block(SET 0x0300) failed: %d\n",
+				    ret);
+		return ret;
+	}
+	if (!out.data || out.length < EXC_RESP_LEN) {
+		kfree(out.data);
+		return -ENODATA;
+	}
+	{
+		const u8 *p = out.data;
+
+		if ((p[0] | ((u16)p[1] << 8)) == 0x1000) {
+			kfree(out.data);
+			dev_warn(&d->wdev->dev,
+				 "SET 0x0300 rejected by firmware (GWSS=0x10)\n");
+			return -EIO;
+		}
+	}
+	kfree(out.data);
+
+	/* Yazmanin gercekten uygulandigini okuyarak dogrula. */
+	ret = excalibur_get(d->wdev, EXC_CODE_POWER, chk);
+	if (ret) {
+		d->cfg_errors++;
+		return ret;
+	}
+	if (chk[4] != mode) {
+		dev_warn(&d->wdev->dev,
+			 "SET 0x0300 ok but readback %u != %u\n", chk[4], mode);
+		return -EIO;
+	}
+
+	d->power_mode = chk[4];
+	d->power_valid = true;
+	d->cfg_next = jiffies + msecs_to_jiffies(EXC_CFG_TTL_MS);
+	return 0;
+}
+
+/*
+ * EC guc modu (APMD). Okuma her zaman; yazma yalnizca power_write=1 iken.
+ * Bu degeri Linux'ta baska bir sey belirlemez: EC'de hangi deger duruyorsa
+ * (son Windows oturumu veya firmware varsayilani) onu gosterir.
  */
 static ssize_t power_mode_show(struct device *dev, struct device_attribute *attr,
 			       char *buf)
@@ -312,7 +400,37 @@ static ssize_t power_mode_show(struct device *dev, struct device_attribute *attr
 	mutex_unlock(&d->lock);
 	return ret;
 }
-static DEVICE_ATTR_RO(power_mode);
+
+static ssize_t power_mode_store(struct device *dev, struct device_attribute *attr,
+				const char *buf, size_t count)
+{
+	struct excalibur_data *d = dev_get_drvdata(dev);
+	unsigned int mode;
+	int ret, old;
+
+	if (!d)
+		return -ENODEV;
+
+	if (kstrtouint(buf, 0, &mode) || mode > 2)
+		return -EINVAL;
+
+	/* Yazma kapisi: varsayilan kapali, root acmadan hicbir SET gitmez. */
+	if (!READ_ONCE(power_write))
+		return -EPERM;
+
+	mutex_lock(&d->lock);
+	old = d->power_valid ? d->power_mode : -1;
+	ret = excalibur_set_power(d, (u8)mode);
+	mutex_unlock(&d->lock);
+
+	if (ret)
+		return ret;
+
+	dev_info(&d->wdev->dev, "power mode %d -> %u (SET 0x0300, verified)\n",
+		 old, mode);
+	return count;
+}
+static DEVICE_ATTR_RW(power_mode);
 
 /* Basarisiz GET sayaci: 0 beklenir; artiyorsa okuma saglikli degil. */
 static ssize_t cfg_errors_show(struct device *dev, struct device_attribute *attr,

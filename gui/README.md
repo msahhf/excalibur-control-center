@@ -166,7 +166,20 @@ request does read the EC (`ECRD(APMD)`), but it only reads.
 The power mode is **not** set by this application, and on Linux nothing else sets it either,
 so it shows whatever the EC currently holds — often a value left over from an earlier
 Windows session. It is reported as a diagnostic ("which mode is the EC in"), not as a
-control: writing it is the `SET 0x0300` path, which this driver does not implement.
+control: the GUI has no power-mode switch.
+
+The driver *can* change it, but only as a manual root action behind a second gate, which is
+off by default:
+
+```sh
+sudo insmod excalibur-wmi.ko read_config=1 power_write=1
+echo 2 | sudo tee /sys/class/hwmon/hwmon*/device/power_mode   # 0/1/2
+```
+
+`SET 0x0300` is DSDT-verified to write `APMD` and the NVIDIA platform power tables and to
+**not** touch any fan register; the driver re-reads the value afterwards and fails the write
+if the firmware did not take it. Recovery is writing `0` (high performance) back, or a
+reboot — the firmware re-applies the stored mode from `APMD` at boot.
 
 ## Dev-only hooks (not part of the shipped app)
 
