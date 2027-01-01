@@ -6,6 +6,7 @@
 #include "theme/theme.h"
 
 #include <QComboBox>
+#include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QSignalBlocker>
@@ -79,7 +80,9 @@ PcModePage::PcModePage(QWidget *parent)
         m_help = new QLabel;
         m_help->setWordWrap(true);
         m_help->setTextFormat(Qt::PlainText);
-        m_help->setFont(Theme::font(9, QFont::Normal));
+        QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        mono.setPointSize(9);
+        m_help->setFont(mono);
         m_help->setText(tr(
             "Read-only by default. Writes only happen after an administrator arms the driver "
             "gate:\n"

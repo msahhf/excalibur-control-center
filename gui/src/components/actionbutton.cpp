@@ -56,7 +56,12 @@ void ActionButton::animateTo(qreal target)
     m_anim->start();
 }
 
-void ActionButton::enterEvent(QEnterEvent *) { animateTo(1.0); }
+void ActionButton::enterEvent(QEnterEvent *)
+{
+    if (isEnabled())
+        animateTo(1.0);
+}
+
 void ActionButton::leaveEvent(QEvent *) { animateTo(0.0); }
 
 void ActionButton::focusInEvent(QFocusEvent *e)
@@ -81,26 +86,32 @@ void ActionButton::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::Antialiasing, true);
 
     const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
-    const QColor bg = mix(Theme::surfaceElevated(), Theme::surfaceHover(), m_hover);
+    const bool enabled = isEnabled();
+    const qreal hover = enabled ? m_hover : 0.0;
+    const QColor bg = enabled
+        ? mix(Theme::surfaceElevated(), Theme::surfaceHover(), hover)
+        : Theme::surface();
 
     p.setPen(Qt::NoPen);
     p.setBrush(bg);
     p.drawRoundedRect(r, Theme::RadiusSmall, Theme::RadiusSmall);
 
     // Border brightens on hover; focus ring is the accent colour and thicker.
+    // A disabled button stays visible but clearly muted (read-only pages rely on
+    // it: an armed gate is the only thing that makes "Send command" active).
     QColor border = Theme::border();
-    border.setAlpha(180);
+    border.setAlpha(enabled ? 180 : 90);
     QPen pen(border, 1);
-    if (m_focusVisible) {
+    if (enabled && m_focusVisible) {
         pen = QPen(Theme::accent(), 2);
-    } else if (m_hover > 0.0) {
-        pen = QPen(mix(border, Theme::textMuted(), m_hover), 1);
+    } else if (enabled && hover > 0.0) {
+        pen = QPen(mix(border, Theme::textMuted(), hover), 1);
     }
     p.setPen(pen);
     p.setBrush(Qt::NoBrush);
     p.drawRoundedRect(r, Theme::RadiusSmall, Theme::RadiusSmall);
 
-    p.setPen(Theme::textPrimary());
+    p.setPen(enabled ? Theme::textPrimary() : Theme::textMuted());
     p.setFont(font());
     p.drawText(rect(), Qt::AlignCenter, text());
 }

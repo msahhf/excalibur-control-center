@@ -7,6 +7,7 @@
 #include "theme/theme.h"
 
 #include <QComboBox>
+#include <QFontDatabase>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -90,8 +91,8 @@ LightingPage::LightingPage(QWidget *parent)
 
         grid->addWidget(PageUtils::label(tr("ZONE")), r, 0);
         grid->addWidget(m_zone, r, 1);
-        grid->addWidget(PageUtils::label(tr("EFFECT")), r++, 2);
-        grid->addWidget(m_effect, r, 2);
+        grid->addWidget(PageUtils::label(tr("EFFECT")), r, 2);
+        grid->addWidget(m_effect, r++, 3);
 
         m_brightness = makeSpin(Lighting::kBrightnessMin, Lighting::kBrightnessMax, 8, panel);
         m_brightness->setAccessibleName(tr("Brightness (0-15)"));
@@ -169,7 +170,9 @@ LightingPage::LightingPage(QWidget *parent)
         m_help = new QLabel;
         m_help->setWordWrap(true);
         m_help->setTextFormat(Qt::PlainText);
-        m_help->setFont(Theme::font(9, QFont::Normal));
+        QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        mono.setPointSize(9);
+        m_help->setFont(mono);
         m_help->setText(tr(
             "Read-only by default. Writes only happen after an administrator arms the driver "
             "gate:\n"
@@ -204,6 +207,7 @@ LightingPage::LightingPage(QWidget *parent)
     m_stack->addWidget(m_content);
     m_stack->addWidget(m_empty);
     root->addWidget(m_stack, 1);
+    setFocusPolicy(Qt::StrongFocus);
 
     connect(m_zone, &QComboBox::currentIndexChanged, this, [this]() { updatePreview(); });
     connect(m_effect, &QComboBox::currentIndexChanged, this, [this]() { updatePreview(); });
@@ -261,7 +265,13 @@ void LightingPage::setTelemetry(const TelemetrySnapshot &s, const QVector<Histor
 
     m_gateState = s.rgbGate;
     const bool armed = connected && s.rgbGate > 0;
+    const bool wasEnabled = m_apply->isEnabled();
     setControlsEnabled(armed);
+    // When the controls first become usable, park keyboard focus on the page
+    // itself instead of letting Qt land on the first spin box (which would paint
+    // a focus outline on load). Tabbing still reaches the controls in order.
+    if (armed && !wasEnabled)
+        setFocus(Qt::OtherFocusReason);
 
     if (!connected) {
         m_gate->setText(tr("Write gate: unavailable."));
