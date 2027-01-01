@@ -1,4 +1,4 @@
-# EXCALIBUR Control Center — GUI (v0.5.8)
+# EXCALIBUR Control Center — GUI (v0.6.0)
 
 Read-only telemetry dashboard for the **CASPER EXCALIBUR G870** (NLXB 001).
 

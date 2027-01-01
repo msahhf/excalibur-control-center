@@ -40,11 +40,16 @@
  *   yazilabilir (kill switch):
  *     /sys/module/excalibur_wmi/parameters/power_write  (0/1/2)
  *     /sys/module/excalibur_wmi/parameters/rgb_write    (0/1/2)
- *   0 = kapali (varsayilan; HICBIR SET gonderilmez, store -EPERM doner)
+ *   0 = kapali (HICBIR SET gonderilmez, store -EPERM doner)
  *   1 = TEK ATIS: gecerli ilk yazma istegi kapıyı tuketir ve otomatik 0'a
  *       cevirir (basarili ya da basarisiz; ikinci bir komut icin yeniden
  *       arm edilmelidir). Gecersiz girdi kapıyı tuketmez ve WMI'ya gitmez.
  *   2 = oturum: root 0 yazana kadar (kill switch) izin verir.
+ *
+ *   VARSAYILANLAR (2027-01-01 kullanici karari): power_write = 0 (kapali,
+ *   guc modu opt-in) ; rgb_write = 2 (acik - RGB aydinlatma varsayilan olarak
+ *   kullanilabilir; yazma yine whitelist + dogrulama + kill switch altindadir).
+ *   Ikisi de yukleme aninda parametreyle degistirilebilir.
  *   Her iki kapi da yukleme aninda modprobe ile verilebilir veya root
  *   tarafindan sysfs parametresine yazilarak (echo 1, parametreler 0644)
  *   runtime'da arm edilir. Yazma attribute'lari modul yuklenirken her zaman
@@ -132,9 +137,11 @@ MODULE_PARM_DESC(read_config,
 	"2=periodic. Writable at runtime; echo 0 into it stops them immediately");
 
 /*
- * YAZMA KAPILARI (bagimsiz). Varsayilan KAPALI (0). 1 = tek atis (ilk gecerli
- * yazma kapıyı tuketir), 2 = oturum (root 0 yazana kadar). Calisma aninda
- * yazilabilir: `echo 0 > .../parameters/power_write` aninda kill switch'tir.
+ * YAZMA KAPILARI (bagimsiz). power_write varsayilan KAPALI (0); rgb_write
+ * varsayilan OTURUM (2) — RGB aydinlatma kutudan cikar cikmaz kullanilabilir
+ * (kullanici karari 2027-01-01), yazma yine whitelist + dogrulama altinda ve
+ * `echo 0` aninda kill switch'tir. 1 = tek atis (ilk gecerli yazma kapıyı
+ * tuketir). Calisma aninda yazilabilir.
  */
 static int power_write;
 module_param(power_write, int, 0644);
@@ -142,11 +149,11 @@ MODULE_PARM_DESC(power_write,
 	"SET 0x0300 power-mode gate: 0=off (default), 1=single-shot (one write, "
 	"then auto-disarm), 2=session. Runtime kill switch: echo 0");
 
-static int rgb_write;
+static int rgb_write = 2;
 module_param(rgb_write, int, 0644);
 MODULE_PARM_DESC(rgb_write,
-	"SET 0xFB00/0x0100 RGB LED gate: 0=off (default), 1=single-shot, "
-	"2=session. Runtime kill switch: echo 0");
+	"SET 0xFB00/0x0100 RGB LED gate: 0=off, 1=single-shot, 2=session "
+	"(default: session = enabled). Runtime kill switch: echo 0");
 
 struct excalibur_data {
 	struct wmi_device *wdev;
@@ -874,7 +881,7 @@ static int excalibur_probe(struct wmi_device *wdev, const void *context)
 
 	dev_info(&wdev->dev,
 		 "probe ok; hwmon 'excalibur_g870' registered (read_config=%d, "
-		 "power_write=%d, rgb_write=%d; writes default off)\n",
+		 "power_write=%d, rgb_write=%d)\n",
 		 read_config, power_write, rgb_write);
 	return 0;
 }

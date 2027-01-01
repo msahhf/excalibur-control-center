@@ -20,7 +20,7 @@
 # PACKAGE_VERSION; the prepare() step fails the build on any drift.
 
 pkgname=excalibur-control-center
-pkgver=0.5.8
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="EXCALIBUR Control Center: telemetry GUI and excalibur-wmi hwmon driver (read-only by default; opt-in writes)"
 arch=('x86_64')
@@ -49,7 +49,7 @@ makedepends=('cmake' 'ninja' 'gcc' 'qt6-tools')
 # package is a single, consistent artifact everywhere. No install hooks.
 options=('!lto' '!debug')
 source=("https://github.com/msahhf/excalibur-control-center/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('61742bb71538df3f5e267eb355c8692b97865b827af27ba5020f609c5e8cfcd1')
+sha256sums=('TO_BE_SET_AFTER_TAG')
 
 prepare() {
   # GUI version must match pkgver (single source: CMake project VERSION).

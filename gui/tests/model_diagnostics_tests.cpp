@@ -264,7 +264,7 @@ int main(int argc, char **argv)
 
         const DiagnosticsSnapshot d =
             buildDiagnostics(t, QVector<HistorySample>{h1, h2}, sys, ctx);
-        CHECK_STR(d.version, "0.5.8");
+        CHECK_STR(d.version, "0.6.0");
         CHECK_STR(d.deviceName, "excalibur_g870");
         CHECK(d.sensorsAvailable);
         CHECK(d.history.size() == 2);

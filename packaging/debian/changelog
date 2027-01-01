@@ -1,3 +1,14 @@
+excalibur-control-center (0.6.0-1) unstable; urgency=medium
+
+  * New: safe PC mode (power profile) and RGB lighting pages.
+  * RGB lighting writes are enabled by default behind a runtime kill switch;
+    power profile writes stay opt-in (default off).
+  * Lighting page redesigned after the Windows EXCALIBUR Control Center LED UI.
+  * Optional udev rule grants the users group access to the gated attributes.
+  * Tests: offscreen GUI hooks, hwmon/diagnostics/gate coverage.
+
+ -- Muhammedsah Fidan <muhammedsahfidan@gmail.com>  Fri, 01 Jan 2027 16:40:00 +0300
+
 excalibur-control-center (0.5.8-1) unstable; urgency=medium
 
   * First published release since v0.5.6 (v0.5.7 was prepared but not released —

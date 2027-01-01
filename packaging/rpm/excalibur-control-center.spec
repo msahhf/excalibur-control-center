@@ -1,5 +1,5 @@
 Name:           excalibur-control-center
-Version:        0.5.8
+Version:        0.6.0
 Release:        1%{?dist}
 Summary:        Read-only hardware telemetry for CASPER EXCALIBUR laptops
 License:        GPL-2.0-only
@@ -71,6 +71,14 @@ fi
 %{_udevrulesdir}/70-excalibur-wmi.rules
 
 %changelog
+* Fri Jan 01 2027 Muhammedsah Fidan <muhammedsahfidan@gmail.com> - 0.6.0-1
+- New: safe PC mode (power profile) and RGB lighting pages.
+- RGB lighting writes are enabled by default behind a runtime kill switch;
+  power profile writes stay opt-in (default off). Both validate input and the
+  power mode is verified by read-back.
+- Lighting page redesigned after the Windows EXCALIBUR Control Center LED UI.
+- udev helper rule grants the users group write access to the gated attributes.
+
 * Sat Oct 17 2026 Muhammedsah Fidan <muhammedsahfidan@gmail.com> - 0.5.8-1
 - First published release since 0.5.6 (0.5.7 was prepared but not released — its
   release workflow failed on Qt 6.4): Turkish i18n with a language selector and

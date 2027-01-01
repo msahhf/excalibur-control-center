@@ -41,7 +41,7 @@ export const de: Dict = {
       "60-Sekunden-Verlauf",
       "Diagnose-Export",
       "Kein Root nötig",
-      "Opt-in-Schreibzugriffe, standardmäßig aus",
+      "RGB-Beleuchtung inkl. Kill-Switch",
     ],
     shotTitle: "Übersicht",
     shotAlt:
@@ -88,19 +88,19 @@ export const de: Dict = {
   readonly: {
     heading: "Lesen, nicht steuern.",
     lead:
-      "Telemetrie ist standardmäßig nur lesbar. Leistungsprofil- und Beleuchtungsbefehle gibt es nur als Opt-in-Treibersperren, die aus sind, bis ein Administrator sie öffnet — und die Lüfterdrehzahl wird nie gesteuert.",
+      "Telemetrie bleibt nur lesbar. RGB-Beleuchtung funktioniert sofort hinter einem Kill-Switch zur Laufzeit; das Leistungsprofil ist Opt-in und bleibt aus, bis ein Administrator es öffnet — und die Lüfterdrehzahl wird nie gesteuert.",
     messages: [
       {
-        title: "Standardmäßig nur Lesen",
-        body: "Jeder Telemetriewert stammt aus einer Nur-Lesen-Quelle. Nichts wird zurückgeschrieben, solange keine Schreibsperre ausdrücklich geöffnet ist.",
+        title: "Nur-Lesen-Telemetrie",
+        body: "Jeder Telemetriewert stammt aus einer Nur-Lesen-Quelle. Beleuchtungsbefehle werden validiert und lassen sich per Kill-Switch stoppen.",
       },
       {
         title: "Eine Telemetriequelle",
         body: "Die Oberfläche liest ein einzelnes Nur-Lesen-hwmon/sysfs-Gerät, das der Treiber bereitstellt.",
       },
       {
-        title: "Gesperrt, nicht automatisch",
-        body: "PC-Modus und RGB bleiben deaktiviert, bis ein Administrator eine Treibersperre öffnet; Einzelschuss und ein Kill-Switch begrenzen jeden Schreibvorgang.",
+        title: "Gesperrt und umkehrbar",
+        body: "Der Leistungsmodus ist aus, bis ein Administrator ihn öffnet; RGB akzeptiert nur geprüfte Zonen, Effekte und drei Helligkeitsstufen.",
       },
     ],
     gates: {
@@ -108,8 +108,8 @@ export const de: Dict = {
       lead: "Drei unabhängige Treiberparameter — jeweils 0 (aus) als Standard und zur Laufzeit als Kill-Switch schreibbar.",
       items: [
         { name: "read_config", desc: "Optionale Nur-Lesen-Konfiguration: Board-ID und aktueller Leistungsmodus. Nur GET." },
-        { name: "power_write", desc: "PC-Modus-Profil. 0 aus · 1 Einzelschuss · 2 Sitzung." },
-        { name: "rgb_write", desc: "RGB-LED-Befehl. 0 aus · 1 Einzelschuss · 2 Sitzung." },
+        { name: "power_write", desc: "PC-Modus-Profil. 0 aus (Standard) · 1 Einzelschuss · 2 Sitzung." },
+        { name: "rgb_write", desc: "RGB-LED-Befehl. 2 Sitzung (Standard) · 1 Einzelschuss · 0 aus." },
       ],
       kill: { name: "echo 0", desc: "Stoppt jeden Schreibvorgang sofort — ohne Neuladen des Moduls." },
     },
