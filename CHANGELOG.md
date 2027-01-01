@@ -64,6 +64,13 @@ read-only.
   udev helper rule (`driver/70-excalibur-wmi.rules`, installed by the
   packages) grants `users` group write permission for the GUI; it never enables
   a write by itself.
+- **Lighting page: vendor-faithful "mechanical orange" redesign.** Dark graphite
+  panels with orange corner brackets and the orange EXCALIBUR accent (the app-wide
+  accent colour now), stencil-style labels, zone tabs with vendor zone-colour
+  strips, laptop-deck map (keyboard split A/B/C, logo, trunk), effect tiles,
+  colour wheel + picker, 0–2 brightness slider with percentage readout, and
+  Office/Gaming/Performance/Custom profile tiles along the bottom; scrolls
+  cleanly at the minimum window size.
 - **Lighting page redesign (Windows EXCALIBUR Control Center LED layout).**
   Zone tabs (Zone A/B/C, Logo, Trunk) with colour identity dots over an
   interactive laptop-deck schematic (click a zone to select it), effect tiles
