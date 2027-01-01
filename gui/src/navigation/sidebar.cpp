@@ -232,6 +232,28 @@ private:
             }
             break;
         }
+        case Sidebar::Icon::Power: {
+            // Power mark: an open ring with a stem through the top.
+            const QPointF ctr = box.center();
+            const qreal rad = s * 0.34;
+            QRectF ring(ctr.x() - rad, ctr.y() - rad * 0.82, rad * 2.0, rad * 2.0);
+            p.drawArc(ring, 55 * 16, 250 * 16);
+            p.drawLine(QPointF(ctr.x(), y + s * 0.06), QPointF(ctr.x(), ctr.y() + s * 0.06));
+            break;
+        }
+        case Sidebar::Icon::Lighting: {
+            // Lighting mark: a small led dot with three rays.
+            const QPointF ctr = box.center();
+            const qreal rad = s * 0.22;
+            p.drawEllipse(ctr, rad, rad);
+            for (int i = 0; i < 5; ++i) {
+                const qreal a = -static_cast<qreal>(M_PI) * 0.9
+                                + static_cast<qreal>(M_PI) * 0.8 * i / 4.0;
+                const QPointF d(std::cos(a), std::sin(a));
+                p.drawLine(ctr + d * (rad + s * 0.12), ctr + d * (rad + s * 0.26));
+            }
+            break;
+        }
         case Sidebar::Icon::Device: {
             const QRectF body = box.adjusted(s * 0.24, s * 0.24, -s * 0.24, -s * 0.24);
             p.drawRoundedRect(body, 3.0, 3.0);

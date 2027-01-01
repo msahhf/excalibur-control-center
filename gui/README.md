@@ -5,7 +5,9 @@ Read-only telemetry dashboard for the **CASPER EXCALIBUR G870** (NLXB 001).
 ## v0.5.1 scope
 
 - **Qt6 Widgets** (C++17), native KDE/Breeze look, Wayland-friendly.
-- **Read-only telemetry** only. **No** writes, **no** power mode, **no** RGB, **no** fan control.
+- **Read-only telemetry by default.** Optional opt-in power-profile and RGB LED
+  writes exist behind driver gates that are off by default (single-shot or
+  session, runtime kill switch); see `docs/safe-write-design.md`. No fan control.
 - Reads **Linux hwmon/sysfs** exclusively — the GUI never talks to WMI, ACPI, or the EC.
 - **No root** required (plain sysfs reads, mode 0444).
 
@@ -119,10 +121,23 @@ Headless / automated check (no display needed):
 `EXCALIBUR_HWMON_ROOT` overrides the scan root (default `/sys/class/hwmon`). It exists **only**
 to test parsing/status logic against a fake tree; it does not affect hardware.
 
-## Not present in v0.5.1
+## Optional opt-in writes
 
-Power mode, keyboard RGB, fan boost, manual fan control — intentionally absent.
-(Manual fan control is unsupported by this firmware: the fan-control `SET` branches are empty or absent in the verified DSDT. This is static firmware evidence; no live write test has been performed.)
+Power profile (`power_write` gate, `SET 0x0300`) and RGB LED (`rgb_write` gate,
+`SET 0xFB00/0x0100`) are **off by default** and are armed by an administrator
+with a driver module parameter (`1` = single-shot, `2` = session; `echo 0` is
+the kill switch). The GUI pages **PC mode** and **Lighting** stay disabled while
+the reported gate is `0`. Optional read-only configuration (`GET 0x0205` board
+id, `GET 0x0300` power mode) is gated by `read_config` (default `0`).
+
+Failure scenarios, rollback commands and the verification status are in
+[`../docs/safe-write-design.md`](../docs/safe-write-design.md).
+
+## Not implemented
+
+Fan boost and manual fan control are intentionally absent: the fan-control `SET`
+branches are empty or absent in the verified DSDT. That is static firmware
+evidence; no live write test has been performed.
 
 ## Tests
 

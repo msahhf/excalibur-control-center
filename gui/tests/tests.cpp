@@ -13,6 +13,7 @@
 #include <cstdio>
 
 #include "app/appstate.h"
+#include "app/lighting.h"
 #include "app/usersettings.h"
 #include "theme/theme.h"
 #include "util/sensorrange.h"
@@ -348,6 +349,59 @@ int main()
     CHECK(!SensorRange::fanRpmValid(SensorRange::kFanMinRpm - 1));
     CHECK(!SensorRange::fanRpmValid(SensorRange::kFanMaxRpm + 1));
     CHECK(!SensorRange::fanRpmValid(999999));
+
+    // =========================================================================
+    // app/lighting.h — RGB command validation and wire-format token
+    // =========================================================================
+    {
+        Lighting::Command c;
+        CHECK(Lighting::isValid(c));
+        CHECK_STR(Lighting::toSysfsLine(c), "0 1 8 255 0 0\n");
+
+        c.zone = Lighting::Zone::ZoneA;
+        c.effect = Lighting::Effect::ColorfulCycle;
+        c.brightness = 15;
+        c.red = 1;
+        c.green = 2;
+        c.blue = 255;
+        CHECK(Lighting::isValid(c));
+        CHECK_STR(Lighting::toSysfsLine(c), "5 6 15 1 2 255\n");
+
+        c.effect = Lighting::Effect::Off;
+        CHECK_STR(Lighting::toSysfsLine(c), "5 0 15 1 2 255\n");
+        c.zone = Lighting::Zone::Logo;
+        CHECK_STR(Lighting::toSysfsLine(c), "8 0 15 1 2 255\n");
+
+        // Boundaries are inclusive.
+        c.brightness = Lighting::kBrightnessMin;
+        CHECK(Lighting::isValid(c));
+        c.brightness = Lighting::kBrightnessMax;
+        CHECK(Lighting::isValid(c));
+        c.brightness = Lighting::kBrightnessMax + 1;
+        CHECK(!Lighting::isValid(c));
+        CHECK(Lighting::toSysfsLine(c).isEmpty());
+        c.brightness = 8;
+
+        c.red = Lighting::kColorMax + 1;
+        CHECK(!Lighting::isValid(c));
+        c.red = 0;
+        c.green = -1;
+        CHECK(!Lighting::isValid(c));
+        c.green = 0;
+        c.blue = Lighting::kColorMax;
+        CHECK(Lighting::isValid(c));
+
+        // Non-whitelisted zone/effect ids never become a valid frame.
+        c.zone = static_cast<Lighting::Zone>(1);
+        CHECK(!Lighting::isValidZone(c.zone));
+        CHECK(!Lighting::isValid(c));
+        CHECK(!Lighting::isValidZoneId(2));
+        CHECK(Lighting::isValidZoneId(0));
+        CHECK(Lighting::isValidZoneId(8));
+        CHECK(!Lighting::isValidEffectId(2));
+        CHECK(Lighting::isValidEffectId(7));
+        CHECK(Lighting::isValidEffectId(0));
+    }
 
     // =========================================================================
     // theme/theme.cpp — WCAG AA contrast for every semantic text role

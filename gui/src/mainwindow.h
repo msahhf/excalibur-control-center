@@ -8,6 +8,8 @@ class Sidebar;
 class PageContainer;
 class DashboardPage;
 class CoolingPage;
+class PcModePage;
+class LightingPage;
 class DevicePage;
 class DiagnosticsPage;
 class SettingsPage;
@@ -74,6 +76,8 @@ private:
 
     DashboardPage *m_dashboard = nullptr;
     CoolingPage *m_cooling = nullptr;
+    PcModePage *m_pcMode = nullptr;
+    LightingPage *m_lighting = nullptr;
     DevicePage *m_device = nullptr;
     DiagnosticsPage *m_diagnostics = nullptr;
     SettingsPage *m_settingsPage = nullptr;

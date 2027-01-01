@@ -27,6 +27,11 @@ printf '52000\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/temp1_input"
 printf '61000\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/temp2_input"
 printf '1500\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/fan1_input"
 printf '1800\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/fan2_input"
+mkdir -p "$EXCALIBUR_HWMON_ROOT/hwmon0/device"
+printf '1\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/device/board_id"
+printf '2\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/device/power_mode"
+printf '0\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/device/power_gate"
+printf '0\n' > "$EXCALIBUR_HWMON_ROOT/hwmon0/device/rgb_gate"
 export EXCALIBUR_TEST_SECRET="offscreen-secret-must-not-leak"
 
 run_hook() {
@@ -80,14 +85,14 @@ expect_grep 'runtime-exercise ok' "$WORK/runtime.txt" "runtime exercise result"
 OUT="$(run_hook traystress --tray-stress --cycles 3)"
 printf '%s\n' "$OUT" > "$WORK/traystress.txt"
 expect_grep 'models=1 ' "$WORK/traystress.txt" "single telemetry model"
-expect_grep 'pages=6 ' "$WORK/traystress.txt" "six pages"
+expect_grep 'pages=8 ' "$WORK/traystress.txt" "eight pages"
 expect_grep 'timers=1 ' "$WORK/traystress.txt" "single telemetry timer"
 
 # 5) Short mixed runtime stress (theme rebuilds, navigation, hide/show).
 OUT="$(run_hook stress --stress --seconds 1)"
 printf '%s\n' "$OUT" > "$WORK/stress.txt"
 expect_grep 'models=1 ' "$WORK/stress.txt" "single telemetry model after stress"
-expect_grep 'pages=6 ' "$WORK/stress.txt" "six pages after stress"
+expect_grep 'pages=8 ' "$WORK/stress.txt" "eight pages after stress"
 
 # 6) Settings round-trip through QSettings.
 run_hook set --reset-settings --set-theme dark --set-unit fahrenheit --set-refresh 2000 --set-language tr
@@ -99,7 +104,7 @@ expect_grep '^refresh_ms=2000$' "$WORK/dump.txt" "persisted refresh"
 expect_grep '^language=tr$' "$WORK/dump.txt" "persisted language"
 
 # 7) Every page renders offscreen to a non-trivial PNG (no crash, real paint).
-for page in 0 1 2 3 4 5; do
+for page in 0 1 2 3 4 5 6 7; do
   run_hook "page$page" --screenshot "$WORK/page$page.png" --page "$page" --size 1100x700 >/dev/null
   [ -s "$WORK/page$page.png" ] || { echo "page $page screenshot missing/empty" >&2; exit 1; }
   bytes=$(wc -c < "$WORK/page$page.png")
@@ -107,6 +112,26 @@ for page in 0 1 2 3 4 5; do
     echo "page $page screenshot suspiciously small ($bytes bytes)" >&2
     exit 1
   fi
+done
+
+# 8) Gated pages render with the gates armed too (rendering never writes).
+ARMED="$WORK/hwmon-armed"
+mkdir -p "$ARMED/hwmon0/device"
+for f in name temp1_input temp2_input fan1_input fan2_input; do
+  cp "$EXCALIBUR_HWMON_ROOT/hwmon0/$f" "$ARMED/hwmon0/$f"
+done
+printf '1\n' > "$ARMED/hwmon0/device/board_id"
+printf '1\n' > "$ARMED/hwmon0/device/power_mode"
+printf '1\n' > "$ARMED/hwmon0/device/power_gate"
+printf '2\n' > "$ARMED/hwmon0/device/rgb_gate"
+printf 'not-writable-by-test\n' > "$ARMED/hwmon0/device/power_mode" 2>/dev/null || true
+for page in 2 3; do
+  if ! QT_QPA_PLATFORM=offscreen EXCALIBUR_HWMON_ROOT="$ARMED" \
+       timeout 45 "$BIN" --screenshot "$WORK/armed-page$page.png" --page "$page" --size 1100x700 >/dev/null 2>&1; then
+    echo "armed page $page render failed" >&2
+    exit 1
+  fi
+  [ -s "$WORK/armed-page$page.png" ] || { echo "armed page $page screenshot empty" >&2; exit 1; }
 done
 
 echo "all offscreen hook checks passed"

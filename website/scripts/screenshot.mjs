@@ -267,6 +267,10 @@ try {
     const hasPipeline = await page.locator(".pipeline").count();
     if (hasPipeline === 1) ok("read-only: positive pipeline diagram present");
     else fail("read-only: pipeline diagram missing");
+    const gateKeys = await page.evaluate(() =>
+      [...document.querySelectorAll(".ro-gates code")].map((el) => el.textContent?.trim()),
+    );
+    eq(gateKeys.join(","), "read_config,power_write,rgb_write,echo 0", "read-only: opt-in write gates listed");
     const redX = await page.evaluate(() =>
       [...document.querySelectorAll(".pipeline *")].some((el) => {
         const s = getComputedStyle(el);

@@ -1,0 +1,160 @@
+# Safe write design — power profile and RGB LED (opt-in)
+
+This document defines the safety contract for the only two hardware writes this
+project can perform: the EC power profile (`SET 0x0300`) and an RGB LED command
+(`SET 0xFB00 / 0x0100`). Read-only telemetry (`GET 0x0200`, and the optional
+`GET 0x0205` / `GET 0x0300`) is unchanged and remains the default behaviour.
+
+> **Status:** the driver compiles against the 7.4 kernel headers with no
+> warnings. It has **not** been loaded and **no** WMI/EC command (read or write)
+> has been sent from this work. The failure scenarios below are written before
+> the first real attempt; real-hardware verification is still pending and must
+> be done by the user at the machine.
+
+## Principles
+
+1. **Off by default.** Every optional read or write is gated by a module
+   parameter whose default is `0`. Loading the module with no parameters
+   produces only the read-only `GET 0x0200` telemetry path.
+2. **Probe performs no writes.** `excalibur_probe()` never calls a SET; optional
+   reads require `read_config >= 1` and are GET-only.
+3. **Three gates, independent and runtime-writable (kill switch):**
+
+   | Parameter | Attribute | Meaning |
+   |---|---|---|
+   | `read_config` | `device/board_id`, `device/power_mode` read | `0` off (default), `1` once at load, `2` periodic (30 s cache). `echo 0` stops new WMI reads immediately; cached values stay readable. |
+   | `power_write` | `device/power_mode` write | `0` off (default), `1` **single-shot**, `2` session. `echo 0` is the kill switch. |
+   | `rgb_write` | `device/rgb_commit` write | `0` off (default), `1` **single-shot**, `2` session. `echo 0` is the kill switch. |
+
+   Paths: `/sys/module/excalibur_wmi/parameters/<name>`.
+
+4. **Single-shot (`1`).** The first *valid* write request consumes the gate
+   before the WMI call and sets the parameter back to `0` — whether the WMI call
+   succeeds or fails. An invalid input (`-EINVAL`) does **not** consume the gate
+   and never reaches WMI. A second command requires re-arming.
+5. **Session (`2`).** Writes remain allowed until root writes `0` (kill switch).
+   Intended only after a single-shot attempt has been verified on the machine.
+6. **Gate check before any WMI access.** Both the store handlers (kernel) and
+   `HwmonClient` (GUI) refuse when the gate is `0`; the GUI never opens the write
+   attribute when `power_gate` / `rgb_gate` is `0` or missing.
+7. **No automatic retries and no automatic rollback writes.** A failed command
+   is reported and the driver stops; restoring a previous state is an explicit
+   action (see rollback per command). This avoids a second unintended EC command
+   after an unclear failure.
+8. **Honest state.** Power mode is verified by reading it back after the write; a
+   mismatch or a read failure makes the value "unknown" instead of showing a
+   guess. RGB has no verified read-back, so neither the driver nor the GUI claims
+   the LED's current state; the GUI shows only a command preview and the last
+   command sent in this session.
+
+## Activation (manual, user at the machine)
+
+Arming must be done by root (the GUI user only gets write permission for the
+attribute when the module was loaded with an armed gate; the store handler
+checks the gate again on every write).
+
+```sh
+# 1) Optional read-only config (board id, current power mode) - GET only
+sudo modprobe excalibur_wmi read_config=2
+
+# 2) Arm ONE power-mode change (single-shot; reload or re-arm for another)
+sudo modprobe -r excalibur_wmi
+sudo modprobe excalibur_wmi read_config=2 power_write=1
+
+# 3) Or arm ONE RGB command (single-shot)
+sudo modprobe -r excalibur_wmi
+sudo modprobe excalibur_wmi rgb_write=1
+
+# Kill switch — stops all writes immediately, no unload needed
+echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
+echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
+echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/read_config
+```
+
+After a single-shot write, the gate parameter reads `0` again; re-arm with
+`echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write` (the
+attribute keeps its write permission from load time) or reload the module.
+
+## Sysfs interface (`/sys/class/hwmon/hwmonN/device/`)
+
+| Attribute | Mode | Direction |
+|---|---|---|
+| `board_id` | 0444 | read: `GET 0x0205` (needs `read_config`) |
+| `power_mode` | 0444 gate off / 0666 armed at load | read `GET 0x0300`; write `0`/`1`/`2` → `SET 0x0300` |
+| `rgb_commit` | 0444 gate off / 0666 armed at load | write `"zone mode brightness r g b"` → `SET 0xFB00/0x0100` |
+| `power_gate` | 0444 | read: current `power_write` value (0/1/2) |
+| `rgb_gate` | 0444 | read: current `rgb_write` value (0/1/2) |
+| `cfg_errors` | 0444 | read: failed optional GET counter (diagnostics) |
+
+`rgb_commit` whitelist: zone ∈ `{0 All, 3 Zone C, 4 Zone B, 5 Zone A,
+6 Keyboard, 7 Trunk, 8 Logo}`; mode ∈ `{0 Off, 1 Static, 3 Breathing,
+6 Colorful cycle, 7 Ambilight}`; brightness `0..15`; RGB `0..255`. Anything else
+is rejected with `-EINVAL` before the gate is consumed.
+
+## Per-command failure scenarios and rollback
+
+### `power_mode` write → `SET 0x0300`
+
+What it sends: `a0=0xFB00`, `a1=0x0300`, `a2=mode` → DSDT branch `ECWT(APMD)` +
+NPCF power tables (`ATPP 720/240/160`) + `Notify(NPCF, IETM)`. It does **not**
+touch any fan register (the fan-duty `SET 0x0205` branch is empty on this BIOS).
+
+| Scenario | Driver response | State / rollback |
+|---|---|---|
+| Gate `0` (default) or kill switch | `-EPERM`, no WMI call | Nothing changed. Arm the gate first. |
+| Value outside `0..2` / parse error | `-EINVAL`, gate **not** consumed, no WMI call | Nothing changed. |
+| Single-shot gate consumed by this request | Gate becomes `0` before the call | A second write returns `-EPERM`; re-arm explicitly. |
+| `wmidev_set_block` returns error | Error returned; log line; gate consumed | EC state most likely unchanged; verify with `read_config=2` and `cat power_mode`. |
+| `query_block` fails after SET | `-EIO`; cached mode marked unknown | State unknown. Re-arm and write the desired/old mode, or restore from Windows/power-cycle. |
+| Firmware error flag `GWSS=0x10` (`DAT0=0x1000`) | `-EIO`; old cached mode stays if previously read, otherwise unknown | Firmware refused; nothing was applied. Retry only after re-arming or restore explicitly. |
+| Read-back differs from requested value | `-EIO`; cache shows the firmware's value if in 0..2, else unknown | Do not assume success. To return to an earlier profile, re-arm and write the earlier value. |
+| Mutex contention | Serialized by `d->lock`; no overlap with telemetry GETs | — |
+
+Rollback / restore: read the previous mode first (`read_config=2`,
+`cat power_mode`). To set it back, arm the gate (`echo 1 > .../power_write` or
+reload with `power_write=1`) and write the previous value to `power_mode`, or
+in the GUI open **PC mode** and choose the previous profile after arming. The
+firmware re-applies its stored `APMD` at boot; the Windows vendor tool can also
+set the profile again. No automatic rollback write is issued by this driver.
+
+### `rgb_commit` write → `SET 0xFB00 / 0x0100`
+
+What it sends: `a0=0xFB00`, `a1=0x0100`, `a2=zone`, `a3=LEDData32`
+(`mode<<28 | brightness<<24 | R<<16 | G<<8 | B`), followed by the same WMI data
+block query the vendor tool performs. The protocol comes from the decompiled
+vendor application; there is **no verified LED read-back** command.
+
+| Scenario | Driver response | State / rollback |
+|---|---|---|
+| Gate `0` (default) or kill switch | `-EPERM`, no WMI call | Nothing sent. |
+| Parse error / zone / effect / brightness / colour outside whitelist | `-EINVAL`, gate **not** consumed, no WMI call | Nothing sent. |
+| Single-shot gate consumed by this request | Gate becomes `0` before the call | Second command returns `-EPERM`; re-arm explicitly. |
+| `wmidev_set_block` fails | Error returned; log line; gate consumed | LED state unknown/unchanged; re-arm to send Off or restore. |
+| `query_block` fails after SET | Error returned; state unknown | Command may have applied. Re-arm and send effect **Off** (`mode 0`) or restore from Windows/power-cycle. |
+| Suspend / resume | No LED class device and no suspend hooks are registered, so the kernel cannot trigger an automatic LED write on resume | — |
+
+Rollback / restore: arm the gate and send the **Off** effect to all zones:
+`echo "0 0 0 0 0 0" | sudo tee .../device/rgb_commit` (zone All, mode Off),
+or pick **Off** in the GUI Lighting page after arming. If the controller is in
+an unexpected state, restore from the vendor Windows application or power-cycle.
+No automatic rollback write is issued.
+
+## Out of scope / not implemented
+
+- Fan duty / fan control (`SET 0x0205` is empty on the verified DSDT; `GET/SET
+  0x0206` has no branch and is not exposed).
+- LED class devices (`led-class-multicolor`) from the closed PR #12: they
+  allow kernel-side writes and suspend/resume callbacks; this implementation
+  uses one explicit, validated command attribute instead.
+- Any write from `probe`, timers, resume, or page construction.
+
+## Verification performed for this change
+
+- Driver compiled against the installed 7.4 kernel headers (`make` in a
+  temporary copy; no module load, no install): clean, no warnings.
+- `ctest` (headless, synthetic sysfs + offscreen GUI): lighting validation,
+  `HwmonClient` gate enforcement and error mapping, `TelemetryModel` refresh
+  after writes, offscreen rendering of all pages with gates closed and armed.
+- Not verified: real hardware acceptance of `SET 0x0300` / `SET 0xFB00`, actual
+  power/thermal effect, actual LED zone mapping/effects/brightness, suspend
+  behaviour on the laptop.

@@ -35,7 +35,14 @@ export const tr: Dict = {
     ctaDownload: "İndir",
     scroll: "Telemetriye kaydır",
     metaLabel: "Kısaca",
-    facts: ["CPU / GPU sıcaklığı", "Fan devri", "60 saniyelik geçmiş", "Tanılama dışa aktarımı", "Root gerekmez"],
+    facts: [
+      "CPU / GPU sıcaklığı",
+      "Fan devri",
+      "60 saniyelik geçmiş",
+      "Tanılama dışa aktarımı",
+      "Root gerekmez",
+      "Açık seçimli yazma, varsayılan kapalı",
+    ],
     shotTitle: "Gösterge Paneli",
     shotAlt: "Uygulamanın gösterge paneli: CPU ve GPU sıcaklıkları, 60 saniyelik geçmiş ve fan devri",
   },
@@ -80,21 +87,31 @@ export const tr: Dict = {
   readonly: {
     heading: "Oku, kontrol etme.",
     lead:
-      "Uygulama telemetri okur. Fan hızını, güç limitlerini veya aydınlatmayı değiştirmez — bu yetenek içinde yoktur ve hiçbir ekran aksini ima etmez.",
+      "Telemetri varsayılan olarak salt okunurdur. Güç profili ve aydınlatma komutları yalnızca bir yöneticinin açtığı, varsayılan kapalı sürücü kapılarıyla çalışır — fan hızı ise hiç kontrol edilmez.",
     messages: [
       {
-        title: "Oku, kontrol etme",
-        body: "Her değer salt okunur bir kaynaktan gelir. Donanıma hiçbir şey geri yazılmaz.",
+        title: "Varsayılan salt okunur",
+        body: "Her telemetri değeri salt okunur bir kaynaktan gelir. Bir yazma kapısı açıkça etkinleştirilmedikçe donanıma hiçbir şey yazılmaz.",
       },
       {
         title: "Tek telemetri kaynağı",
         body: "Arayüz, sürücünün sunduğu tek bir salt okunur hwmon/sysfs aygıtını okur.",
       },
       {
-        title: "Donanım ayarı yok",
-        body: "Fan hızı, güç limitleri ve RGB tasarım gereği kapsam dışıdır.",
+        title: "Kapılı, otomatik değil",
+        body: "PC modu ve RGB, bir yönetici sürücü kapısını açana kadar devre dışıdır; tek atış modu ve kill switch her yazmayı sınırlar.",
       },
     ],
+    gates: {
+      title: "Açık seçimli yazma kapıları",
+      lead: "Üç bağımsız sürücü parametresi — hepsi varsayılan 0 (kapalı) ve çalışma anında kill switch olarak yazılabilir.",
+      items: [
+        { name: "read_config", desc: "Açık seçimli salt okunur yapılandırma: kart kimliği ve güncel güç modu. Yalnızca GET." },
+        { name: "power_write", desc: "PC modu profili. 0 kapalı · 1 tek atış · 2 oturum." },
+        { name: "rgb_write", desc: "RGB LED komutu. 0 kapalı · 1 tek atış · 2 oturum." },
+      ],
+      kill: { name: "echo 0", desc: "Tüm yazmaları hemen durdurur — modülü yeniden yüklemek gerekmez." },
+    },
     diagram: {
       caption: "Telemetri tek yönde akar — sensörlerden ekrana.",
       boundary: "SALT OKUNUR SINIR",

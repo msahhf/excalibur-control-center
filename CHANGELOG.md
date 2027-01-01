@@ -4,12 +4,24 @@
 
 ### Added
 
+- **Opt-in safe writes: PC mode page and Lighting page.** The driver gains two
+  independent write gates, both off by default (`power_write`, `rgb_write`;
+  `0` off, `1` single-shot with automatic disarm, `2` session; runtime kill
+  switch via `echo 0`). Optional read-only configuration (`read_config`:
+  board id `GET 0x0205`, EC power mode `GET 0x0300`) is also opt-in. The GUI
+  exposes a gated **PC mode** page (verified read-back; refused/mismatched
+  writes reported) and a **Lighting** page (validated RGB command builder that
+  never claims LED state because read-back is unverified). The full failure
+  matrix and rollback procedures are in `docs/safe-write-design.md`.
+- **Driver protocol validation tests and offscreen page renders** for the new
+  pages and gates.
+
 - **Expanded test suite.** New CTest targets `hwmon-readonly` (HwmonClient
   against a synthetic hwmon tree), `telemetry-and-diagnostics` (TelemetryModel
   history/emission plus Diagnostics JSON shape, privacy and export) and
   `offscreen-hooks` (real window under `QT_QPA_PLATFORM=offscreen`: probe,
   diagnostics export, runtime settings, tray/navigation stress, settings
-  persistence and screenshot render of all six pages). Theme token contrast
+  persistence and screenshot render of all pages). Theme token contrast
   checks now guard WCAG AA across both themes.
 - **Website CI gate.** A `website` job runs `npm ci`, strict TypeScript
   typecheck, oxlint and the production build on every push/PR.

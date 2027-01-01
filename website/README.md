@@ -99,12 +99,18 @@ sensor values are fabricated.
 - No live telemetry: a browser cannot read the hardware. Screenshots are static
   captures; the Diagnostics JSON is a **representative schema with real field
   names and placeholder values** (labelled as such in the UI).
+- Telemetry is read-only by default. The site explains the optional, off-by-default
+  driver write gates (`read_config`, `power_write`, `rgb_write`, kill switch) and
+  does not claim the PC-mode or Lighting pages have been verified on real
+  hardware.
 - Download links are the **real** v0.5.8 release assets; nothing is guessed. The
   asset names, byte sizes and sha256 values in `src/data/site.ts` were taken from
   the GitHub release and verified by downloading every file and hashing it
   against the published `SHA256SUMS`.
 - Compatibility is stated exactly as verified: Fedora RPM is not published, the
   driver does not support kernel 6.18.x LTS, and the AppImage is GUI-only.
+- Fan control is not implemented (the firmware's fan-duty `SET` branch is empty
+  on the verified DSDT).
 - The logo is an original mark for EXCALIBUR Control Center; the site is **not**
   affiliated with or endorsed by CASPER.
 

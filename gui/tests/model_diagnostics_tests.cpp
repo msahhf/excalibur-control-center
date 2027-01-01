@@ -152,6 +152,78 @@ int main(int argc, char **argv)
         CHECK(model.history().size() == 1);
     }
 
+    // --- TelemetryModel: opt-in gate handling for power/RGB writes ------------
+    {
+        QTemporaryDir tmp3;
+        CHECK(tmp3.isValid());
+        const QString root = tmp3.path();
+        const QString dev = makeTelemetryDevice(root);
+        const QString devDir = dev + QStringLiteral("/device");
+        CHECK(QDir().mkpath(devDir));
+        CHECK(writeFile(devDir + QStringLiteral("/board_id"), "1\n"));
+        CHECK(writeFile(devDir + QStringLiteral("/power_mode"), "1\n"));
+        CHECK(writeFile(devDir + QStringLiteral("/power_gate"), "0\n"));
+        CHECK(writeFile(devDir + QStringLiteral("/rgb_gate"), "0\n"));
+        CHECK(writeFile(devDir + QStringLiteral("/rgb_commit"), ""));
+
+        qputenv("EXCALIBUR_HWMON_ROOT", root.toUtf8());
+        TelemetryModel model;
+        model.pollNow();
+        CHECK(model.snapshot().boardValid);
+        CHECK(model.snapshot().powerModeValid);
+        CHECK(model.snapshot().powerMode == ExcPowerMode::Gaming);
+        CHECK(model.snapshot().powerGate == 0);
+        CHECK(model.snapshot().rgbGate == 0);
+
+        // Gate closed: the model refuses and the files are untouched.
+        CHECK(model.setPowerMode(2) == ExcWriteResult::PermissionDenied);
+        CHECK(model.snapshot().powerMode == ExcPowerMode::Gaming);
+        Lighting::Command cmd;
+        cmd.zone = Lighting::Zone::Keyboard;
+        cmd.effect = Lighting::Effect::Breathing;
+        cmd.brightness = 4;
+        cmd.red = 10;
+        cmd.green = 20;
+        cmd.blue = 30;
+        CHECK(model.setRgb(cmd) == ExcWriteResult::PermissionDenied);
+        {
+            QFile f(devDir + QStringLiteral("/rgb_commit"));
+            CHECK(f.open(QIODevice::ReadOnly));
+            CHECK(f.readAll().isEmpty());
+        }
+
+        // Armed (single-shot): one valid write succeeds and poll refreshes.
+        CHECK(writeFile(devDir + QStringLiteral("/power_gate"), "1\n"));
+        CHECK(writeFile(devDir + QStringLiteral("/rgb_gate"), "1\n"));
+        CHECK(model.setPowerMode(2) == ExcWriteResult::Ok);
+        CHECK(model.snapshot().powerModeValid);
+        CHECK(model.snapshot().powerMode == ExcPowerMode::Office);
+        {
+            QFile f(devDir + QStringLiteral("/power_mode"));
+            CHECK(f.open(QIODevice::ReadOnly));
+            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("2\n"));
+        }
+        CHECK(model.setRgb(cmd) == ExcWriteResult::Ok);
+        {
+            QFile f(devDir + QStringLiteral("/rgb_commit"));
+            CHECK(f.open(QIODevice::ReadOnly));
+            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("6 3 4 10 20 30\n"));
+        }
+
+        // The driver consumes a single-shot gate; simulate that and confirm the
+        // next attempt is refused without changing anything.
+        CHECK(writeFile(devDir + QStringLiteral("/power_gate"), "0\n"));
+        CHECK(writeFile(devDir + QStringLiteral("/rgb_gate"), "0\n"));
+        CHECK(model.setPowerMode(0) == ExcWriteResult::PermissionDenied);
+        CHECK(model.snapshot().powerMode == ExcPowerMode::Office);
+        CHECK(model.setRgb(cmd) == ExcWriteResult::PermissionDenied);
+        {
+            QFile f(devDir + QStringLiteral("/rgb_commit"));
+            CHECK(f.open(QIODevice::ReadOnly));
+            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("6 3 4 10 20 30\n"));
+        }
+    }
+
     // --- Diagnostics: JSON shape, privacy and null handling -------------------
     qputenv("EXCALIBUR_TEST_SECRET", "super-secret-value-must-not-leak");
     {

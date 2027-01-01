@@ -36,8 +36,10 @@ through **DKMS**, so it is rebuilt automatically for each installed kernel.
 | Background    | System tray, hide/show, single-instance runtime                     |
 | Driver        | Integrated read-only `excalibur-wmi` DKMS module                    |
 
-The current release focuses on read-only telemetry; hardware control features are
-outside the current capability set.
+The default build is strictly read-only telemetry. Two hardware commands (the EC
+power profile and RGB LED) exist only as **opt-in, off-by-default** paths behind
+explicit driver write gates; see [Optional opt-in writes](#optional-opt-in-writes)
+and [`docs/safe-write-design.md`](docs/safe-write-design.md).
 
 ## Screenshots
 
@@ -222,9 +224,49 @@ The driver targets the `wmidev_set_block` / `wmidev_query_block` kernel API. Tha
 API is not present in the 6.18 LTS kernel, so the module does not build there
 (DKMS skips it via `BUILD_EXCLUSIVE_KERNEL_MIN="7.2"`).
 
+## Optional opt-in writes
+
+The driver has **two independent write gates**, both off by default and both
+runtime kill-switchable (`echo 0` stops writes immediately):
+
+| Gate | Attribute | Command |
+|---|---|---|
+| `power_write` | `device/power_mode` (`0`/`1`/`2`) | `SET 0x0300` — EC power profile |
+| `rgb_write` | `device/rgb_commit` (`zone mode brightness r g b`) | `SET 0xFB00/0x0100` — RGB LED |
+
+Gate values: `0` = off (default), `1` = single-shot (one valid request, then
+the gate closes automatically), `2` = session. Optional read-only configuration
+(`GET 0x0205` board id, `GET 0x0300` power mode) is gated separately by
+`read_config` (default `0`).
+
+```sh
+# read-only config (GET only)
+sudo modprobe excalibur_wmi read_config=2
+
+# arm ONE power-profile change (single-shot)
+sudo modprobe -r excalibur_wmi
+sudo modprobe excalibur_wmi read_config=2 power_write=1
+
+# arm ONE RGB command (single-shot)
+sudo modprobe -r excalibur_wmi
+sudo modprobe excalibur_wmi rgb_write=1
+
+# kill switch
+echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
+echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
+```
+
+The GUI (PC mode and Lighting pages) stays disabled and read-only until the
+driver reports an armed gate. These write paths are implemented and tested
+against synthetic/mock inputs only; **no real hardware write has been verified
+yet**. Failure scenarios, rollback commands and the full contract are in
+[`docs/safe-write-design.md`](docs/safe-write-design.md).
+
 ## Known limitations
 
-- **Read-only.** There is no fan, RGB, power or performance-mode control.
+- **Read-only by default.** Fan control is not supported by this firmware (the
+  `SET 0x0205` branch is empty on the verified DSDT). Power profile and RGB are
+  optional, opt-in, off by default, and not yet verified on real hardware.
 - **Hardware.** Telemetry is specific to the CASPER EXCALIBUR G870 (NLXB 001)
   WMI interface; other machines show `Telemetry Unavailable`.
 - **Kernel API.** The driver requires the 7.2.x WMI API; older/other kernels do
