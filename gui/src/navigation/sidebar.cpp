@@ -398,6 +398,46 @@ void focusNeighbor(QWidget *container, NavButton *from, int delta)
 
 } // namespace
 
+// Small live status row at the bottom of the sidebar: a coloured dot (with a
+// text label, so state is never colour-only) and the driver name/state.
+class DriverStatusLine : public QWidget
+{
+public:
+    explicit DriverStatusLine(QWidget *parent = nullptr) : QWidget(parent)
+    {
+        setFixedHeight(24);
+        setFont(Theme::font(9, QFont::Medium));
+    }
+
+    void setState(bool connected, const QString &text)
+    {
+        m_connected = connected;
+        m_text = text;
+        setAccessibleName(text);
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        const qreal cy = height() / 2.0;
+        const QColor dot = m_connected ? Theme::success() : Theme::textMuted();
+        p.setPen(Qt::NoPen);
+        p.setBrush(dot);
+        p.drawEllipse(QPointF(9.0, cy), 4.0, 4.0);
+        p.setPen(m_connected ? Theme::textSecondary() : Theme::textMuted());
+        p.setFont(font());
+        p.drawText(QRectF(20.0, 0.0, width() - 20.0, height()), Qt::AlignLeft | Qt::AlignVCenter,
+                   m_text);
+    }
+
+private:
+    bool m_connected = false;
+    QString m_text;
+};
+
 Sidebar::Sidebar(QWidget *parent)
     : QWidget(parent)
 {
@@ -452,18 +492,42 @@ Sidebar::Sidebar(QWidget *parent)
     m_bottomLayout->setSpacing(6);
     root->addLayout(m_bottomLayout);
 
-    auto *version = new QLabel(QStringLiteral("v%1").arg(QString::fromLatin1(AppVersion::string())));
-    version->setFont(Theme::font(9, QFont::Normal));
+    auto *verRow = new QWidget;
+    auto *vl = new QVBoxLayout(verRow);
+    vl->setContentsMargins(12, 10, 0, 0);
+    vl->setSpacing(4);
+    auto *status = new DriverStatusLine;
+    status->setState(false, tr("Driver not loaded"));
+    m_status = status;
+    vl->addWidget(status);
+    auto *version = new QLabel(QStringLiteral("v%1  ·  G870").arg(QString::fromLatin1(AppVersion::string())));
+    version->setFont(Theme::labelFont(8, QFont::DemiBold, 130));
     {
         QPalette p = version->palette();
         p.setColor(QPalette::WindowText, Theme::textMuted());
         version->setPalette(p);
     }
-    auto *verRow = new QWidget;
-    auto *vl = new QVBoxLayout(verRow);
-    vl->setContentsMargins(18, 8, 0, 0);
     vl->addWidget(version);
     root->addWidget(verRow);
+}
+
+void Sidebar::addSection(const QString &label)
+{
+    auto *l = new QLabel(label);
+    l->setFont(Theme::labelFont(8, QFont::DemiBold, 150));
+    {
+        QPalette p = l->palette();
+        p.setColor(QPalette::WindowText, Theme::textMuted());
+        l->setPalette(p);
+    }
+    l->setContentsMargins(14, 12, 0, 2);
+    m_itemsLayout->addWidget(l);
+}
+
+void Sidebar::setDriverStatus(bool connected, const QString &text)
+{
+    if (m_status)
+        static_cast<DriverStatusLine *>(m_status)->setState(connected, text);
 }
 
 int Sidebar::addItem(const QString &label, Icon icon)

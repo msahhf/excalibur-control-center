@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 
 // RGB LED command protocol for the excalibur-wmi driver (SET 0xFB00/0x0100).
 //
@@ -113,6 +114,35 @@ inline QString toSysfsLine(const Command &c)
         .arg(c.red)
         .arg(c.green)
         .arg(c.blue);
+}
+
+// Parses the sysfs line format ("zone mode brightness r g b") back into a
+// Command. Returns false when the text is malformed or any field is outside
+// the validated ranges, so an old/corrupt setting can never become a write.
+inline bool fromSysfsLine(const QString &line, Command *out)
+{
+    if (!out)
+        return false;
+    const QStringList parts = line.trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (parts.size() != 6)
+        return false;
+    bool ok[6] = {false, false, false, false, false, false};
+    const int v[6] = {parts[0].toInt(&ok[0]), parts[1].toInt(&ok[1]), parts[2].toInt(&ok[2]),
+                      parts[3].toInt(&ok[3]), parts[4].toInt(&ok[4]), parts[5].toInt(&ok[5])};
+    for (bool b : ok)
+        if (!b)
+            return false;
+    Command c;
+    c.zone = static_cast<Zone>(v[0]);
+    c.effect = static_cast<Effect>(v[1]);
+    c.brightness = v[2];
+    c.red = v[3];
+    c.green = v[4];
+    c.blue = v[5];
+    if (!isValid(c))
+        return false;
+    *out = c;
+    return true;
 }
 
 inline QString zoneToken(Zone z)

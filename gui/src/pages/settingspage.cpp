@@ -43,8 +43,8 @@ SettingsPage::SettingsPage(QWidget *parent)
 {
     auto *root = PageUtils::makeCenteredColumn(this, 720);
 
-    root->addWidget(PageUtils::pageTitle(tr("Settings")));
-    root->addWidget(PageUtils::pageSubtitle(
+    root->addWidget(PageUtils::pageHeader(
+        tr("SYSTEM"), tr("Settings"),
         tr("Application preferences. Changes are saved immediately; language "
            "changes apply on restart.")));
 

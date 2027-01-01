@@ -47,6 +47,12 @@ struct TelemetrySnapshot {
     // UI must stay read-only; a missing attribute also reads as 0.
     int powerGate = 0;
     int rgbGate = 0;
+
+    // Firmware-reported keyboard backlight level (0..2), if available.
+    bool kbdBacklightValid = false;
+    int kbdBacklight = 0;
+    bool powerWritable = false;
+    bool rgbWritable = false;
 };
 
 // One history tick (1 sample/second). Kept in memory only; session only.

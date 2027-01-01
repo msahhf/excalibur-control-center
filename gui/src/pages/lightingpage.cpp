@@ -2,6 +2,7 @@
 
 #include "components/actionbutton.h"
 #include "components/emptystate.h"
+#include "app/usersettings.h"
 #include "components/surfacepanel.h"
 #include "pageutils.h"
 #include "theme/theme.h"
@@ -50,6 +51,17 @@ QColor withAlpha(const QColor &c, int alpha)
     QColor out = c;
     out.setAlpha(alpha);
     return out;
+}
+
+// Small uppercase section caption used inside the Lighting control panel.
+QLabel *sectionCaption(const QString &text)
+{
+    auto *l = new QLabel(text);
+    l->setFont(Theme::labelFont(8, QFont::DemiBold, 160));
+    QPalette p = l->palette();
+    p.setColor(QPalette::WindowText, Theme::textMuted());
+    l->setPalette(p);
+    return l;
 }
 
 QString zoneLabel(Lighting::Zone z)
@@ -843,7 +855,7 @@ void LightingPage::applyResponsive()
 {
     // At the minimum window size (1000 px, 240 px sidebar) the two columns get
     // about 700 px: switch to compact tiles/chips so nothing is clipped.
-    const bool compact = width() < 900;
+    const bool compact = width() < 840;
     if (compact == m_compact)
         return;
     m_compact = compact;
@@ -879,10 +891,24 @@ LightingPage::LightingPage(QWidget *parent)
     m_cmd.zone = Lighting::Zone::ZoneA;
     m_lastZone = Lighting::Zone::ZoneA;
 
+    // Restore the last command THIS app applied (saved locally). The firmware
+    // does not report LED state, so this is a convenience memory, clearly
+    // labelled as such — never presented as a hardware reading.
+    if (const QString saved = UserSettings::instance().lightingLastCommand(); !saved.isEmpty()) {
+        Lighting::Command c;
+        if (Lighting::fromSysfsLine(saved, &c)) {
+            m_cmd = c;
+            m_selectAll = (c.zone == Lighting::Zone::All);
+            m_lastZone = m_selectAll ? Lighting::Zone::ZoneA : c.zone;
+            m_ledOn = c.effect != Lighting::Effect::Off;
+            m_profile = matchingProfile();
+        }
+    }
+
     auto *root = PageUtils::makeCenteredColumn(this, 980);
 
-    root->addWidget(PageUtils::pageTitle(tr("Lighting")));
-    root->addWidget(PageUtils::pageSubtitle(
+    root->addWidget(PageUtils::pageHeader(
+        tr("CONTROL"), tr("Lighting"),
         tr("LED control: pick a zone, an effect, a colour and a brightness level.")));
 
     m_gate = new QLabel;
@@ -936,6 +962,12 @@ LightingPage::LightingPage(QWidget *parent)
         PageUtils::colorLabel(m_zoneCaption, Theme::textMuted());
         lv->addWidget(m_zoneCaption);
 
+        m_hwBacklight = new QLabel;
+        m_hwBacklight->setWordWrap(true);
+        m_hwBacklight->setFont(Theme::font(9, QFont::Medium));
+        PageUtils::colorLabel(m_hwBacklight, Theme::textSecondary());
+        lv->addWidget(m_hwBacklight);
+
         m_gateHint = new QLabel;
         m_gateHint->setWordWrap(true);
         m_gateHint->setTextFormat(Qt::PlainText);
@@ -961,6 +993,7 @@ LightingPage::LightingPage(QWidget *parent)
         top->setContentsMargins(0, 0, 0, 0);
         top->setSpacing(Theme::Space::S);
         m_selectAllSwitch = new LedSwitch;
+        m_selectAllSwitch->setChecked(m_selectAll);
         m_selectAllSwitch->setAccessibleName(tr("Select all zones"));
         auto *selLbl = new QLabel(tr("Select all"));
         selLbl->setFont(Theme::font(9, QFont::Medium));
@@ -969,7 +1002,7 @@ LightingPage::LightingPage(QWidget *parent)
         top->addWidget(selLbl);
         top->addStretch(1);
         m_onOff = new LedSwitch;
-        m_onOff->setChecked(true);
+        m_onOff->setChecked(m_ledOn);
         m_onOff->setAccessibleName(tr("LED on/off"));
         auto *onLbl = new QLabel(tr("LED on/off"));
         onLbl->setFont(Theme::font(9, QFont::Medium));
@@ -1003,6 +1036,7 @@ LightingPage::LightingPage(QWidget *parent)
             connect(t, &QAbstractButton::clicked, this, [this, e = d.e]() { setEffect(e); });
         }
         er->addStretch(1);
+        rv->addWidget(sectionCaption(tr("EFFECT")));
         rv->addWidget(m_effectRow);
 
         // Colour wheel + swatch / values.
@@ -1036,6 +1070,7 @@ LightingPage::LightingPage(QWidget *parent)
         info->addStretch(1);
         ca->addLayout(info);
         ca->addStretch(1);
+        rv->addWidget(sectionCaption(tr("COLOUR")));
         rv->addWidget(m_colorArea);
 
         // Brightness.
@@ -1067,6 +1102,7 @@ LightingPage::LightingPage(QWidget *parent)
             connect(t, &QAbstractButton::clicked, this, [this, i]() { setProfile(i); });
         }
         pr->addStretch(1);
+        rv->addWidget(sectionCaption(tr("PROFILE")));
         rv->addWidget(m_profileRow);
 
         // Apply + status.
@@ -1083,12 +1119,12 @@ LightingPage::LightingPage(QWidget *parent)
         applyRow->addWidget(m_status, 1);
         rv->addLayout(applyRow);
 
-        m_last = new QLabel;
-        m_last->setWordWrap(true);
-        m_last->setFont(Theme::font(9, QFont::Normal));
-        PageUtils::colorLabel(m_last, Theme::textMuted());
-        m_last->hide();
-        rv->addWidget(m_last);
+        m_lastApplied = new QLabel;
+        m_lastApplied->setWordWrap(true);
+        m_lastApplied->setFont(Theme::font(9, QFont::Normal));
+        PageUtils::colorLabel(m_lastApplied, Theme::textMuted());
+        m_lastApplied->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        rv->addWidget(m_lastApplied);
 
         cols->addWidget(panel, 12);
     }
@@ -1327,6 +1363,33 @@ void LightingPage::syncPreview()
         const QSignalBlocker block(m_profileTiles[i]);
         m_profileTiles[i]->setChecked(i == m_profile);
     }
+
+    updateLastApplied();
+}
+
+void LightingPage::updateLastApplied()
+{
+    const QString saved = UserSettings::instance().lightingLastCommand();
+    Lighting::Command c;
+    if (saved.isEmpty() || !Lighting::fromSysfsLine(saved, &c)) {
+        m_lastApplied->setText(tr("Last applied: nothing yet (saved locally only)."));
+        m_lastApplied->setToolTip(QString());
+        return;
+    }
+    m_lastApplied->setText(
+        tr("Last applied: %1 · %2 · %3 · RGB %4 %5 %6 (saved locally; the firmware does not report LED state).")
+            .arg(zoneLabel(c.zone), Lighting::effectToken(c.effect),
+                 brightnessLabel(c.brightness))
+            .arg(c.red)
+            .arg(c.green)
+            .arg(c.blue));
+}
+
+QString LightingPage::brightnessLabel(int level)
+{
+    static const int pct[3] = {5, 50, 100};
+    const int l = qBound(0, level, 2);
+    return tr("%1%").arg(pct[l]);
 }
 
 void LightingPage::updateGateUi()
@@ -1334,16 +1397,19 @@ void LightingPage::updateGateUi()
     const bool armed = m_connected && m_gateState > 0;
 
     if (!m_connected) {
-        m_gate->setText(tr("Write gate: unavailable."));
+        m_gate->setText(tr("Lighting control: unavailable."));
         PageUtils::colorLabel(m_gate, Theme::textMuted());
     } else if (m_gateState == 1) {
-        m_gate->setText(tr("Write gate: single-shot armed — one command is allowed, then it closes."));
+        m_gate->setText(tr("Lighting control: single-shot armed — one command is allowed, then it closes."));
         PageUtils::colorLabel(m_gate, Theme::warning());
     } else if (m_gateState == 2) {
-        m_gate->setText(tr("Write gate: session armed — stays open until disarmed."));
-        PageUtils::colorLabel(m_gate, Theme::warning());
+        m_gate->setText(m_writable
+            ? tr("Lighting control: enabled — commands are allowed.")
+            : tr("Lighting control: enabled, but this account has no write access. "
+                 "Install driver/70-excalibur-wmi.rules or run as root."));
+        PageUtils::colorLabel(m_gate, m_writable ? Theme::success() : Theme::warning());
     } else {
-        m_gate->setText(tr("Write gate: closed — read-only."));
+        m_gate->setText(tr("Lighting control: read-only — writes are disabled by the driver."));
         PageUtils::colorLabel(m_gate, Theme::textSecondary());
     }
 
@@ -1380,6 +1446,16 @@ void LightingPage::setTelemetry(const TelemetrySnapshot &s, const QVector<Histor
     m_connected = s.status != AppState::Status::Disconnected;
     m_stack->setCurrentWidget(m_connected ? m_content : m_empty);
     m_gateState = s.rgbGate;
+    m_kbdBacklightValid = s.kbdBacklightValid;
+    m_kbdBacklight = s.kbdBacklight;
+    m_writable = s.rgbWritable;
+
+    if (m_kbdBacklightValid) {
+        m_hwBacklight->setText(
+            tr("Firmware keyboard backlight (Fn+Space): %1").arg(brightnessLabel(m_kbdBacklight)));
+    } else {
+        m_hwBacklight->setText(tr("Firmware keyboard backlight (Fn+Space): —"));
+    }
 
     const bool wasEnabled = m_apply->isEnabled();
     updateGateUi();
@@ -1397,20 +1473,17 @@ void LightingPage::showRgbResult(ExcWriteResult result)
     switch (result) {
     case ExcWriteResult::Ok: {
         const Lighting::Command cmd = currentCommand();
-        text = tr("Command sent: %1 · %2 · brightness %3 · RGB %4 %5 %6.")
-                   .arg(zoneLabel(cmd.zone),
-                        Lighting::effectToken(cmd.effect))
-                   .arg(cmd.brightness)
-                   .arg(cmd.red)
-                   .arg(cmd.green)
-                   .arg(cmd.blue);
-        if (m_lastGate == 1)
-            text += QLatin1Char(' ')
-                    + tr("The single-shot gate is now closed; re-arm it to send another command.");
-        color = Theme::textSecondary();
-        m_last->setText(text);
-        m_last->show();
-        m_status->hide();
+        const QString line = Lighting::toSysfsLine(cmd);
+        if (!line.isEmpty())
+            UserSettings::instance().setLightingLastCommand(line.trimmed());
+        updateLastApplied();
+        if (m_lastGate == 1) {
+            m_status->setText(tr("Command sent. The single-shot gate is now closed; re-arm it to send another command."));
+            PageUtils::colorLabel(m_status, Theme::textSecondary());
+            m_status->show();
+        } else {
+            m_status->hide();
+        }
         return;
     }
     case ExcWriteResult::Invalid:
@@ -1418,7 +1491,8 @@ void LightingPage::showRgbResult(ExcWriteResult result)
         color = Theme::critical();
         break;
     case ExcWriteResult::PermissionDenied:
-        text = tr("Not sent: the write gate is closed (read-only), or this user has no write access. Arm the gate first.");
+        text = tr("Not sent: no write access. The driver gate is open, but this account cannot write the "
+                  "driver attribute. Install driver/70-excalibur-wmi.rules or run the app as root.");
         color = Theme::warning();
         break;
     case ExcWriteResult::Unavailable:

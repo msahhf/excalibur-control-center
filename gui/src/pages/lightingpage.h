@@ -53,6 +53,8 @@ private:
     void setSelectAll(bool on);
     void setProfile(int profile);
     void syncPreview();
+    void updateLastApplied();
+    static QString brightnessLabel(int level);
     void updateGateUi();
     void setControlsEnabled(bool enabled);
     Lighting::Command currentCommand() const;
@@ -66,7 +68,8 @@ private:
     QLabel *m_swatch = nullptr;
     QLabel *m_brightValue = nullptr;
     QLabel *m_status = nullptr;
-    QLabel *m_last = nullptr;
+    QLabel *m_lastApplied = nullptr;
+    QLabel *m_hwBacklight = nullptr;
     QLabel *m_note = nullptr;
 
     QWidget *m_zoneRow = nullptr;
@@ -100,6 +103,9 @@ private:
     int m_gateState = 0;
     int m_lastGate = 0;
     bool m_compact = false;
+    bool m_kbdBacklightValid = false;
+    int m_kbdBacklight = 0;
+    bool m_writable = false;
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

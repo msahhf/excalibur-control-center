@@ -36,9 +36,9 @@ through **DKMS**, so it is rebuilt automatically for each installed kernel.
 | Background    | System tray, hide/show, single-instance runtime                     |
 | Driver        | Integrated read-only `excalibur-wmi` DKMS module                    |
 
-Telemetry is read-only. RGB lighting is available by default behind a runtime
-kill switch; the EC power profile is opt-in (off by default). Both write paths
-validate input, use a driver gate and are documented in
+Telemetry is read-only. RGB lighting and the EC power profile are available by
+default, each behind a runtime kill switch; every write is validated (and the
+power profile is verified by read-back). See
 [`docs/safe-write-design.md`](docs/safe-write-design.md).
 
 ## Screenshots
@@ -224,53 +224,54 @@ The driver targets the `wmidev_set_block` / `wmidev_query_block` kernel API. Tha
 API is not present in the 6.18 LTS kernel, so the module does not build there
 (DKMS skips it via `BUILD_EXCLUSIVE_KERNEL_MIN="7.2"`).
 
-## Optional opt-in writes
+## Safe writes (enabled by default)
 
 The driver has **two independent write gates**, both off by default and both
 runtime kill-switchable (`echo 0` stops writes immediately):
 
 | Gate | Attribute | Command |
 |---|---|---|
-| `power_write` | `device/power_mode` (`0`/`1`/`2`) | `SET 0x0300` — EC power profile (default **0 = off**) |
+| `power_write` | `device/power_mode` (`0`/`1`/`2`) | `SET 0x0300` — EC power profile (default **2 = enabled**) |
 | `rgb_write` | `device/rgb_commit` (`zone mode brightness r g b`) | `SET 0xFB00/0x0100` — RGB LED (default **2 = enabled**) |
 
 Gate values: `0` = off, `1` = single-shot (one valid request, then the gate
-closes automatically), `2` = session (stays open until `echo 0`). RGB lighting
-is enabled by default; `echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write`
-is the immediate kill switch. Optional read-only configuration (`GET 0x0205`
-board id, `GET 0x0300` power mode) is gated separately by `read_config`
-(default `0`).
+closes automatically), `2` = session (stays open until `echo 0`). Both gates
+default to `2` (enabled out of the box); `echo 0 | sudo tee
+/sys/module/excalibur_wmi/parameters/power_write` (or `rgb_write`) is the
+immediate kill switch. Read-only configuration (`GET 0x0205` board id,
+`GET 0x0300` power mode) is gated by `read_config` (default `2`, `echo 0`
+stops it).
 
 ```sh
-# read-only config (GET only)
-sudo modprobe excalibur_wmi read_config=2
+# default load: read config on, power profile on, RGB on (all session)
+sudo modprobe excalibur_wmi
 
-# arm ONE power-profile change (single-shot)
-sudo modprobe -r excalibur_wmi
-sudo modprobe excalibur_wmi read_config=2 power_write=1
+# optional single-shot arming (one change, then the gate closes)
+echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
+echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
 
-# RGB is enabled by default (session); to make it single-shot instead:
-sudo modprobe -r excalibur_wmi
-sudo modprobe excalibur_wmi rgb_write=1
-
-# kill switch
+# kill switch (immediate)
 echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
 echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
+echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/read_config
 ```
 
-The PC mode page stays disabled until the driver reports an armed power gate;
-the Lighting page is usable by default and shows the RGB kill switch state.
-The first live hardware run verified `SET 0x0300` (0→2→0, read-back) and
-`SET 0xFB00/0x0100` (zone 6 Static green + Off frame). Failure scenarios,
-rollback commands and the full contract are in
+Both the PC mode and Lighting pages are enabled by default (the driver gates
+default to `2`); an administrator can disarm either with `echo 0`. On packaged
+installs an optional udev helper (`driver/70-excalibur-wmi.rules`) grants the
+`users` group write access to the two gated attributes; without it, run the
+app as root or install the rule. The first live hardware run verified
+`SET 0x0300` (0→2→0, read-back) and `SET 0xFB00/0x0100` (zone 6 Static green +
+Off frame). Failure scenarios, rollback commands and the full contract are in
 [`docs/safe-write-design.md`](docs/safe-write-design.md).
 
 ## Known limitations
 
-- **Read-only telemetry; RGB on by default; power profile opt-in.** Fan
-  control is not supported by this firmware (the `SET 0x0205` branch is empty
-  on the verified DSDT). RGB lighting has a runtime kill switch; the power
-  profile gate defaults to off.
+- **Read-only telemetry; RGB and PC mode enabled by default behind kill
+  switches.** Fan control is not supported by this firmware (the `SET 0x0205`
+  branch is empty on the verified DSDT). Both write paths validate input, the
+  power profile is verified by read-back, and each gate can be closed with
+  `echo 0`.
 - **Hardware.** Telemetry is specific to the CASPER EXCALIBUR G870 (NLXB 001)
   WMI interface; other machines show `Telemetry Unavailable`.
 - **Kernel API.** The driver requires the 7.2.x WMI API; older/other kernels do

@@ -46,10 +46,10 @@
  *       arm edilmelidir). Gecersiz girdi kapıyı tuketmez ve WMI'ya gitmez.
  *   2 = oturum: root 0 yazana kadar (kill switch) izin verir.
  *
- *   VARSAYILANLAR (2027-01-01 kullanici karari): power_write = 0 (kapali,
- *   guc modu opt-in) ; rgb_write = 2 (acik - RGB aydinlatma varsayilan olarak
- *   kullanilabilir; yazma yine whitelist + dogrulama + kill switch altindadir).
- *   Ikisi de yukleme aninda parametreyle degistirilebilir.
+ *   VARSAYILANLAR (2027-01-01 kullanici karari): power_write = 2 ve
+ *   rgb_write = 2 (ikisi de oturum olarak ACIK; kutu acilinca calisir).
+ *   Yazma yine whitelist + dogrulama + kill switch altindadir; `echo 0`
+ *   parametresi aninda durdurur, `echo 1` tek atis yapar.
  *   Her iki kapi da yukleme aninda modprobe ile verilebilir veya root
  *   tarafindan sysfs parametresine yazilarak (echo 1, parametreler 0644)
  *   runtime'da arm edilir. Yazma attribute'lari modul yuklenirken her zaman
@@ -125,29 +125,29 @@
 #define EXC_CFG_TTL_MS	30000	/* yapilandirma GET cache penceresi */
 
 /*
- * Bu iki GET kodu bu makinede daha once gonderilmedigi icin varsayilan
- * KAPALIDIR. 0 = kapali, 1 = yukleme aninda bir kez, 2 = periyodik (30 sn).
- * Calisma aninda yazilabilir: `echo 0 > .../parameters/read_config` aninda
- * durdurur (kill switch).
+ * Salt-okunur yapilandirma GET'leri (0x0205 kart kimligi, 0x0300 EC guc modu).
+ * 0 = kapali, 1 = yukleme aninda bir kez, 2 = periyodik (30 sn). Her ikisi de
+ * GET'tir; EC'ye yazmaz (DSDT ile dogrulandi) ve bu makinede canli test edildi.
+ * Varsayilan 2 = acik; guncel guc modu arayuzde gorunur. Calisma aninda
+ * yazilabilir: `echo 0` aninda kill switch.
  */
-static int read_config = 0;
+static int read_config = 2;
 module_param(read_config, int, 0644);
 MODULE_PARM_DESC(read_config,
-	"Optional read-only GET 0x0205/0x0300: 0=off (default), 1=once at load, "
-	"2=periodic. Writable at runtime; echo 0 into it stops them immediately");
+	"Read-only GET 0x0205/0x0300: 0=off, 1=once at load, 2=periodic (default). "
+	"Writable at runtime; echo 0 into it stops them immediately");
 
 /*
- * YAZMA KAPILARI (bagimsiz). power_write varsayilan KAPALI (0); rgb_write
- * varsayilan OTURUM (2) — RGB aydinlatma kutudan cikar cikmaz kullanilabilir
- * (kullanici karari 2027-01-01), yazma yine whitelist + dogrulama altinda ve
- * `echo 0` aninda kill switch'tir. 1 = tek atis (ilk gecerli yazma kapıyı
- * tuketir). Calisma aninda yazilabilir.
+ * YAZMA KAPILARI (bagimsiz). Ikisi de varsayilan OTURUM (2) = acik (kullanici
+ * karari 2027-01-01). Yazma yine whitelist + dogrulama altinda ve `echo 0`
+ * aninda kill switch'tir; 1 = tek atis (ilk gecerli yazma kapıyı tuketir).
+ * Calisma aninda yazilabilir.
  */
-static int power_write;
+static int power_write = 2;
 module_param(power_write, int, 0644);
 MODULE_PARM_DESC(power_write,
-	"SET 0x0300 power-mode gate: 0=off (default), 1=single-shot (one write, "
-	"then auto-disarm), 2=session. Runtime kill switch: echo 0");
+	"SET 0x0300 power-mode gate: 0=off, 1=single-shot (one write, then "
+	"auto-disarm), 2=session (default: enabled). Runtime kill switch: echo 0");
 
 static int rgb_write = 2;
 module_param(rgb_write, int, 0644);
@@ -164,6 +164,7 @@ struct excalibur_data {
 	u16 gpu_temp;		/* a3 : GPU sicaklik (C, EC VGAT)  */
 	u16 cpu_fan;		/* a4 : CPU fan tach (LIKELY RPM)  */
 	u16 gpu_fan;		/* a5 : GPU fan tach (LIKELY RPM)  */
+	u8 kbd_level;		/* a6 : klavye arka isik duzeyi (LKCL eslemesi) */
 
 	/* Opsiyonel yapilandirma okumalari (read_config > 0 iken doldurulur) */
 	unsigned long cfg_next;		/* jiffies: sonraki denemeye izin verilen an */
@@ -244,7 +245,8 @@ static int excalibur_get_telemetry(struct wmi_device *wdev, struct excalibur_dat
 	d->gpu_temp = exc_le16(p + 8);		/* a3 */
 	d->cpu_fan  = exc_le16(p + 12);		/* a4 */
 	d->gpu_fan  = exc_le16(p + 16);		/* a5 */
-	/* a6 (keyboard state) okunabilir ama hwmon'a expose edilmez. */
+	/* a6 = klavye arka isik duzeyi (DSDT: LKCL 0->1, 1->2, 2->0). */
+	d->kbd_level = p[20];
 
 	kfree(out.data);
 	return 0;
@@ -710,12 +712,33 @@ static ssize_t cfg_errors_show(struct device *dev, struct device_attribute *attr
 }
 static DEVICE_ATTR_RO(cfg_errors);
 
+/*
+ * Klavye arka isik duzeyi (GET 0x0200 yanitinin a6 alani; DSDT LKCL eslemesi:
+ * 0->1, 1->2, 2->0). Yalnizca OKUMA; Fn+Space gibi EC olaylarini yansitir.
+ */
+static ssize_t kbd_backlight_show(struct device *dev, struct device_attribute *attr,
+				  char *buf)
+{
+	struct excalibur_data *d = dev_get_drvdata(dev);
+	int ret = 0;
+
+	if (!d)
+		return -ENODEV;
+
+	mutex_lock(&d->lock);
+	ret = d->valid ? sysfs_emit(buf, "%u\n", d->kbd_level) : -ENODATA;
+	mutex_unlock(&d->lock);
+	return ret;
+}
+static DEVICE_ATTR_RO(kbd_backlight);
+
 static struct attribute *excalibur_cfg_attrs[] = {
 	&dev_attr_board_id.attr,
 	&dev_attr_power_mode.attr,
 	&dev_attr_rgb_commit.attr,
 	&dev_attr_power_gate.attr,
 	&dev_attr_rgb_gate.attr,
+	&dev_attr_kbd_backlight.attr,
 	&dev_attr_cfg_errors.attr,
 	NULL
 };

@@ -66,6 +66,17 @@ struct ExcTelemetry
     // stays read-only unless the driver explicitly reports an armed gate.
     int powerGate = 0;
     int rgbGate = 0;
+
+    // Current keyboard backlight level read from the firmware (GET 0x0200 a6;
+    // 0..2). Unset when the attribute is missing or reports another value.
+    bool kbdBacklightValid = false;
+    int kbdBacklight = 0;
+
+    // Whether THIS process may write the gated attribute (access(W_OK)). The
+    // driver gate is the security boundary; this only lets the UI explain a
+    // missing udev group grant before the user presses Apply.
+    bool powerWritable = false;
+    bool rgbWritable = false;
 };
 
 enum class ExcStatus

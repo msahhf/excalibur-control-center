@@ -87,7 +87,7 @@ export const tr: Dict = {
   readonly: {
     heading: "Oku, kontrol etme.",
     lead:
-      "Telemetri salt okunur kalır. RGB aydınlatma çalışma anındaki kill switch ile kutudan çıkar çıkmaz çalışır; güç profili açık seçimlidir ve bir yönetici açana kadar kapalıdır — fan hızı ise hiç kontrol edilmez.",
+      "Telemetri salt okunur kalır. RGB aydınlatma ve güç profili çalışma anındaki kill switch'lerle kutudan çıkar çıkmaz çalışır — doğrulanır, geri alınabilir ve fan hızı hiç kontrol edilmez.",
     messages: [
       {
         title: "Salt okunur telemetri",
@@ -99,16 +99,16 @@ export const tr: Dict = {
       },
       {
         title: "Kapılı ve geri alınabilir",
-        body: "Güç modu bir yönetici açana kadar kapalıdır; RGB yalnızca doğrulanmış bölge, efekt ve üç parlaklık düzeyini kabul eder.",
+        body: "Her yazma doğrulanır; güç profili geri okumayla teyit edilir ve her kapı çalışma anında kill switch ile kapatılabilir.",
       },
     ],
     gates: {
       title: "Açık seçimli yazma kapıları",
       lead: "Üç bağımsız sürücü parametresi — hepsi varsayılan 0 (kapalı) ve çalışma anında kill switch olarak yazılabilir.",
       items: [
-        { name: "read_config", desc: "Açık seçimli salt okunur yapılandırma: kart kimliği ve güncel güç modu. Yalnızca GET." },
-        { name: "power_write", desc: "PC modu profili. 0 kapalı (varsayılan) · 1 tek atış · 2 oturum." },
-        { name: "rgb_write", desc: "RGB LED komutu. 2 oturum (varsayılan) · 1 tek atış · 0 kapalı." },
+        { name: "read_config", desc: "Salt okunur yapılandırma: kart kimliği ve güncel güç modu. Yalnızca GET. 2 açık (varsayılan)." },
+        { name: "power_write", desc: "PC modu profili. 2 açık (varsayılan) · 1 tek atış · 0 kapalı." },
+        { name: "rgb_write", desc: "RGB LED komutu. 2 açık (varsayılan) · 1 tek atış · 0 kapalı." },
       ],
       kill: { name: "echo 0", desc: "Tüm yazmaları hemen durdurur — modülü yeniden yüklemek gerekmez." },
     },

@@ -395,6 +395,33 @@ int main()
         c.blue = Lighting::kColorMax;
         CHECK(Lighting::isValid(c));
 
+        // Round trip through the sysfs line (used for the local last-applied
+        // memory): only a complete, valid 6-field line parses.
+        {
+            Lighting::Command in;
+            in.zone = Lighting::Zone::ZoneB;
+            in.effect = Lighting::Effect::Breathing;
+            in.brightness = 2;
+            in.red = 10;
+            in.green = 20;
+            in.blue = 30;
+            Lighting::Command out;
+            CHECK(Lighting::fromSysfsLine(Lighting::toSysfsLine(in).trimmed(), &out));
+            CHECK(out.zone == in.zone);
+            CHECK(out.effect == in.effect);
+            CHECK(out.brightness == in.brightness);
+            CHECK(out.red == in.red);
+            CHECK(out.green == in.green);
+            CHECK(out.blue == in.blue);
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral(""), &out));
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral("5 1 2 255 0"), &out));
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral("5 1 9 255 0 0"), &out));
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral("9 1 2 255 0 0"), &out));
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral("5 2 2 255 0 0"), &out));
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral("5 1 2 255 0 0 extra"), &out));
+            CHECK(!Lighting::fromSysfsLine(QStringLiteral("5 1 2 a b c"), &out));
+        }
+
         // Non-whitelisted zone/effect ids never become a valid frame.
         c.zone = static_cast<Lighting::Zone>(1);
         CHECK(!Lighting::isValidZone(c.zone));

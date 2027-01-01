@@ -95,8 +95,9 @@ DevicePage::DevicePage(QWidget *parent)
 
     auto *root = PageUtils::makeCenteredColumn(this);
 
-    root->addWidget(PageUtils::pageTitle(tr("Device")));
-    root->addWidget(PageUtils::pageSubtitle(
+    root->addWidget(PageUtils::pageHeader(
+        tr("SYSTEM"), tr("Device"),
+        
         tr("Hardware and software interface details for this machine.")));
 
     // Product identity line.

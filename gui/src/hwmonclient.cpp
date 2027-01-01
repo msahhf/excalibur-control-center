@@ -220,6 +220,25 @@ ExcTelemetry HwmonClient::read() const
     t.powerGate = readGate(p + QStringLiteral("device/power_gate"));
     t.rgbGate = readGate(p + QStringLiteral("device/rgb_gate"));
 
+    // Write-access hint (not the gate): whether this user can open the
+    // attribute for writing at all.
+    t.powerWritable = ::access(QFile::encodeName(p + QStringLiteral("device/power_mode")).constData(),
+                               W_OK) == 0;
+    t.rgbWritable = ::access(QFile::encodeName(p + QStringLiteral("device/rgb_commit")).constData(),
+                             W_OK) == 0;
+
+    // Firmware-reported keyboard backlight level (0..2). Anything else stays
+    // unset rather than being clamped into a fake level.
+    const QString kb = readString(p + QStringLiteral("device/kbd_backlight"));
+    if (!kb.isEmpty()) {
+        bool ok = false;
+        const int lvl = kb.toInt(&ok);
+        if (ok && lvl >= 0 && lvl <= 2) {
+            t.kbdBacklight = lvl;
+            t.kbdBacklightValid = true;
+        }
+    }
+
     return t;
 }
 

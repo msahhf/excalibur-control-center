@@ -91,8 +91,8 @@ DashboardPage::DashboardPage(QWidget *parent)
 {
     auto *root = PageUtils::makeCenteredColumn(this);
 
-    root->addWidget(PageUtils::pageTitle(tr("Dashboard")));
-    root->addWidget(PageUtils::pageSubtitle(
+    root->addWidget(PageUtils::pageHeader(
+        tr("MONITOR"), tr("Dashboard"),
         tr("System state and hardware telemetry at a glance.")));
 
     m_body = new QVBoxLayout;

@@ -88,7 +88,7 @@ export const de: Dict = {
   readonly: {
     heading: "Lesen, nicht steuern.",
     lead:
-      "Telemetrie bleibt nur lesbar. RGB-Beleuchtung funktioniert sofort hinter einem Kill-Switch zur Laufzeit; das Leistungsprofil ist Opt-in und bleibt aus, bis ein Administrator es öffnet — und die Lüfterdrehzahl wird nie gesteuert.",
+      "Telemetrie bleibt nur lesbar. RGB-Beleuchtung und Leistungsprofil funktionieren sofort hinter Kill-Switches zur Laufzeit — validiert, umkehrbar, und die Lüfterdrehzahl wird nie gesteuert.",
     messages: [
       {
         title: "Nur-Lesen-Telemetrie",
@@ -100,16 +100,16 @@ export const de: Dict = {
       },
       {
         title: "Gesperrt und umkehrbar",
-        body: "Der Leistungsmodus ist aus, bis ein Administrator ihn öffnet; RGB akzeptiert nur geprüfte Zonen, Effekte und drei Helligkeitsstufen.",
+        body: "Jeder Schreibvorgang wird validiert; das Leistungsprofil wird per Rücklesen geprüft und jede Sperre lässt sich per Kill-Switch schließen.",
       },
     ],
     gates: {
       title: "Opt-in-Schreibsperren",
       lead: "Drei unabhängige Treiberparameter — jeweils 0 (aus) als Standard und zur Laufzeit als Kill-Switch schreibbar.",
       items: [
-        { name: "read_config", desc: "Optionale Nur-Lesen-Konfiguration: Board-ID und aktueller Leistungsmodus. Nur GET." },
-        { name: "power_write", desc: "PC-Modus-Profil. 0 aus (Standard) · 1 Einzelschuss · 2 Sitzung." },
-        { name: "rgb_write", desc: "RGB-LED-Befehl. 2 Sitzung (Standard) · 1 Einzelschuss · 0 aus." },
+        { name: "read_config", desc: "Nur-Lesen-Konfiguration: Board-ID und aktueller Leistungsmodus. Nur GET. 2 an (Standard)." },
+        { name: "power_write", desc: "PC-Modus-Profil. 2 an (Standard) · 1 Einzelschuss · 0 aus." },
+        { name: "rgb_write", desc: "RGB-LED-Befehl. 2 an (Standard) · 1 Einzelschuss · 0 aus." },
       ],
       kill: { name: "echo 0", desc: "Stoppt jeden Schreibvorgang sofort — ohne Neuladen des Moduls." },
     },

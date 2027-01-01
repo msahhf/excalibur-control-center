@@ -123,8 +123,8 @@ DiagnosticsPage::DiagnosticsPage(QWidget *parent)
     auto *content = new QWidget;
     auto *root = PageUtils::makeCenteredColumn(content, 780);
 
-    root->addWidget(PageUtils::pageTitle(tr("Diagnostics")));
-    root->addWidget(PageUtils::pageSubtitle(
+    root->addWidget(PageUtils::pageHeader(
+        tr("SYSTEM"), tr("Diagnostics"),
         tr("The application's current knowledge, and an export for support.")));
 
     auto *actions = new QWidget;

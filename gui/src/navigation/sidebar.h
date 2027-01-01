@@ -22,6 +22,10 @@ public:
     int addItem(const QString &label, Icon icon);
     // Adds the About entry pinned at the bottom.
     void addBottomItem(const QString &label, Icon icon);
+    // Adds a small uppercase section caption between the navigation entries.
+    void addSection(const QString &label);
+    // Live driver status shown above the version string (dot + label).
+    void setDriverStatus(bool connected, const QString &text);
 
     void setCurrentIndex(int index);
     int currentIndex() const { return m_current; }
@@ -44,4 +48,5 @@ private:
     bool m_indicatorReady = false;
     int m_current = -1;
     int m_nextIndex = 0;
+    QWidget *m_status = nullptr;
 };

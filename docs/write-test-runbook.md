@@ -198,6 +198,7 @@ second writes without the user's explicit decision.
 
 The first single-shot live run (2027-01-01) passed for `SET 0x0300` (0→2→0,
 verified read-back) and `SET 0xFB00/0x0100` (zone 6 Static level 1 green + Off
-frame). The release that ships this is **v0.6.0**. Note: `rgb_write` now
-defaults to `2` (session, enabled); `power_write` still defaults to `0` and is
-the only gate that needs explicit arming.
+frame). The release that ships this is **v0.6.0**. Note: in the final v0.6.0
+build `read_config`, `power_write` and `rgb_write` all default to `2` (session,
+enabled); the steps below still describe the conservative single-shot sequence
+(use `echo 1` to arm one change, `echo 0` as kill switch).
