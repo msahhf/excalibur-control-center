@@ -165,6 +165,7 @@ int main(int argc, char **argv)
         CHECK(writeFile(devDir + QStringLiteral("/power_gate"), "0\n"));
         CHECK(writeFile(devDir + QStringLiteral("/rgb_gate"), "0\n"));
         CHECK(writeFile(devDir + QStringLiteral("/rgb_commit"), ""));
+        CHECK(writeFile(devDir + QStringLiteral("/kbd_backlight"), "2\n"));
 
         qputenv("EXCALIBUR_HWMON_ROOT", root.toUtf8());
         TelemetryModel model;
@@ -174,6 +175,8 @@ int main(int argc, char **argv)
         CHECK(model.snapshot().powerMode == ExcPowerMode::Gaming);
         CHECK(model.snapshot().powerGate == 0);
         CHECK(model.snapshot().rgbGate == 0);
+        CHECK(model.snapshot().kbdBacklightValid);
+        CHECK(model.snapshot().kbdBacklight == 2);
 
         // Gate closed: the model refuses and the files are untouched.
         CHECK(model.setPowerMode(2) == ExcWriteResult::PermissionDenied);

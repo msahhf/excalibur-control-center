@@ -47,6 +47,12 @@ public:
 
     void resetToDefaults();
 
+    // Last RGB command the user applied (saved locally as the sysfs line
+    // "zone mode brightness r g b"). The firmware has no LED read-back, so
+    // this is a local memory of the last command, never a hardware claim.
+    QString lightingLastCommand() const { return m_lastRgb; }
+    void setLightingLastCommand(const QString &line);
+
     // Parsing / validation, shared by the QSettings loader and the dev hooks.
     static AppTheme themeFromString(const QString &s);
     static Units::TemperatureUnit tempUnitFromString(const QString &s);
@@ -73,4 +79,5 @@ private:
     Units::TemperatureUnit m_unit = Units::TemperatureUnit::Celsius;
     int m_refreshMs = kDefaultRefreshMs;
     Language m_language = Language::System;
+    QString m_lastRgb;
 };

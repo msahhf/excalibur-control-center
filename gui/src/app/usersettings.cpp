@@ -7,6 +7,7 @@ constexpr char kKeyTheme[] = "theme";
 constexpr char kKeyUnit[] = "temperatureUnit";
 constexpr char kKeyRefresh[] = "refreshIntervalMs";
 constexpr char kKeyLanguage[] = "language";
+constexpr char kKeyLastRgb[] = "lighting/lastCommand";
 } // namespace
 
 UserSettings &UserSettings::instance()
@@ -36,6 +37,17 @@ void UserSettings::load()
     // "follow the operating system language" (see main.cpp).
     m_language = languageFromString(
         m_settings.value(kKeyLanguage, languageToString(Language::System)).toString());
+
+    m_lastRgb = m_settings.value(kKeyLastRgb, QString()).toString();
+}
+
+void UserSettings::setLightingLastCommand(const QString &line)
+{
+    if (m_lastRgb == line)
+        return;
+    m_lastRgb = line;
+    m_settings.setValue(kKeyLastRgb, line);
+    m_settings.sync();
 }
 
 void UserSettings::setTheme(AppTheme theme, bool persist)
@@ -92,6 +104,7 @@ void UserSettings::resetToDefaults()
     setTempUnit(Units::TemperatureUnit::Celsius);
     setRefreshMs(kDefaultRefreshMs);
     setLanguage(Language::System);
+    setLightingLastCommand(QString());
 }
 
 UserSettings::AppTheme UserSettings::themeFromString(const QString &s)

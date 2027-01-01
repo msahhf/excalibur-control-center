@@ -13,19 +13,20 @@ project can perform: the EC power profile (`SET 0x0300`) and an RGB LED command
 
 ## Principles
 
-1. **Gates with explicit defaults (user decision 2027-01-01).** Optional
-   reads (`read_config`) default to `0`; the power-profile write
-   (`power_write`) defaults to `0` (opt-in); the RGB write (`rgb_write`)
-   defaults to `2` (session — RGB lighting works out of the box, still behind
-   validation and the runtime kill switch).
+1. **Gates with explicit defaults (user decision 2027-01-01).** `read_config`,
+   `power_write` and `rgb_write` default to `2` (enabled): the board id and
+   power mode are shown, and both RGB lighting and the power profile work out
+   of the box — each still behind validation, the store-side gate and a
+   runtime kill switch (`echo 0`). Loading with any parameter `0` turns that
+   path off; `1` = single-shot.
 2. **Probe performs no writes.** `excalibur_probe()` never calls a SET; optional
    reads require `read_config >= 1` and are GET-only.
 3. **Three gates, independent and runtime-writable (kill switch):**
 
    | Parameter | Attribute | Meaning |
    |---|---|---|
-   | `read_config` | `device/board_id`, `device/power_mode` read | `0` off (default), `1` once at load, `2` periodic (30 s cache). `echo 0` stops new WMI reads immediately; cached values stay readable. |
-   | `power_write` | `device/power_mode` write | `0` off (default), `1` **single-shot**, `2` session. `echo 0` is the kill switch. |
+   | `read_config` | `device/board_id`, `device/power_mode`, `device/kbd_backlight` read | `0` off, `1` once at load, `2` periodic (30 s cache, **default**). `echo 0` stops new WMI reads immediately; cached values stay readable. |
+   | `power_write` | `device/power_mode` write | `0` off, `1` **single-shot**, `2` session (**default**). `echo 0` is the kill switch. |
    | `rgb_write` | `device/rgb_commit` write | `0` off, `1` **single-shot**, `2` session (**default**). `echo 0` is the kill switch. |
 
    Paths: `/sys/module/excalibur_wmi/parameters/<name>`.
@@ -58,16 +59,12 @@ rgb_commit 0200) — a world-writable 0666 mode is rejected by the 7.4 sysfs wit
 a WARN, so the security decision is the store-side gate only.
 
 ```sh
-# 1) Optional read-only config (board id, current power mode) - GET only
-sudo modprobe excalibur_wmi read_config=2
+# Default load: read config on, power profile on, RGB on (all session)
+sudo modprobe excalibur_wmi
 
-# 2) Arm ONE power-mode change (single-shot; reload or re-arm for another)
-sudo modprobe -r excalibur_wmi
-sudo modprobe excalibur_wmi read_config=2 power_write=1
-
-# 3) RGB is enabled by default (session). Optional single-shot:
-sudo modprobe -r excalibur_wmi
-sudo modprobe excalibur_wmi rgb_write=1
+# Optional single-shot arming (one change, then the gate closes)
+echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
+echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
 
 # Kill switch — stops all writes immediately, no unload needed
 echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write

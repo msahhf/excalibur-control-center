@@ -139,10 +139,13 @@ void MainWindow::installCentral()
 
     setCentralWidget(central); // takes ownership; deletes any previous central
 
+    m_sidebar->addSection(tr("MONITOR"));
     m_sidebar->addItem(tr("Dashboard"), Sidebar::Icon::Dashboard);
     m_sidebar->addItem(tr("Cooling"), Sidebar::Icon::Cooling);
+    m_sidebar->addSection(tr("CONTROL"));
     m_sidebar->addItem(tr("PC mode"), Sidebar::Icon::Power);
     m_sidebar->addItem(tr("Lighting"), Sidebar::Icon::Lighting);
+    m_sidebar->addSection(tr("SYSTEM"));
     m_sidebar->addItem(tr("Device"), Sidebar::Icon::Device);
     m_sidebar->addItem(tr("Diagnostics"), Sidebar::Icon::Diagnostics);
     m_sidebar->addItem(tr("Settings"), Sidebar::Icon::Settings);
@@ -156,6 +159,13 @@ void MainWindow::installCentral()
     connect(m_model, &TelemetryModel::updated, m_pcMode, &PcModePage::setTelemetry);
     connect(m_model, &TelemetryModel::updated, m_lighting, &LightingPage::setTelemetry);
     connect(m_model, &TelemetryModel::updated, m_device, &DevicePage::setSnapshot);
+    connect(m_model, &TelemetryModel::updated, this, [this](const TelemetrySnapshot &s) {
+        if (!m_sidebar)
+            return;
+        const bool ok = s.deviceFound;
+        m_sidebar->setDriverStatus(ok, ok ? tr("excalibur-wmi connected")
+                                          : tr("Driver not loaded"));
+    });
 
     // The two opt-in hardware actions: the page asks, the model writes through
     // the driver's gate, the page reports the outcome. The window never writes

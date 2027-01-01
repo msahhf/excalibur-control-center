@@ -2,9 +2,10 @@
 
 ## v0.6.0 — 2027-01-01
 
-First release with safe hardware control: RGB lighting is enabled by default
-(runtime kill switch), the EC power profile stays opt-in (default off), and the
-driver validates every command. Telemetry remains read-only.
+First release with safe hardware control: RGB lighting and the EC power profile
+are enabled by default behind runtime kill switches, the driver validates every
+command (and verifies the power profile by read-back), and telemetry remains
+read-only.
 
 
 ### Added
@@ -12,8 +13,8 @@ driver validates every command. Telemetry remains read-only.
 - **Safe writes: PC mode page and Lighting page.** The driver has two
   independent write gates (`power_write`, `rgb_write`; `0` off, `1` single-shot
   with automatic disarm, `2` session; runtime kill switch via `echo 0`).
-  `rgb_write` defaults to `2` (RGB lighting usable out of the box); `power_write`
-  defaults to `0` (opt-in). Optional read-only configuration (`read_config`:
+  `read_config`, `power_write` and `rgb_write` all default to `2` (enabled,
+  session); each can be closed at runtime with `echo 0`. Optional read-only configuration (`read_config`:
   board id `GET 0x0205`, EC power mode `GET 0x0300`) is also opt-in. The GUI
   exposes a gated **PC mode** page (verified read-back; refused/mismatched
   writes reported) and a **Lighting** page (validated RGB command builder that

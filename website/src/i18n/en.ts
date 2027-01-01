@@ -90,7 +90,7 @@ export const en = {
   readonly: {
     heading: "Read, don't control.",
     lead:
-      "Telemetry stays read-only. RGB lighting works out of the box behind a runtime kill switch; the power profile is opt-in and stays off until an administrator arms it — and fan speed is never controlled.",
+      "Telemetry stays read-only. RGB lighting and the power profile work out of the box behind runtime kill switches — validated, reversible, and fan speed is never controlled.",
     messages: [
       {
         title: "Read-only telemetry",
@@ -102,16 +102,16 @@ export const en = {
       },
       {
         title: "Gated and reversible",
-        body: "Power mode is off until an administrator arms it; RGB accepts only verified zones, effects and three brightness levels.",
+        body: "Every write is validated; the power profile is verified by read-back, and each gate can be shut at runtime with a kill switch.",
       },
     ],
     gates: {
       title: "Opt-in write gates",
       lead: "Three independent driver parameters — each 0 (off) by default and writable at runtime as a kill switch.",
       items: [
-        { name: "read_config", desc: "Optional read-only config: board id and current power mode. GET only." },
-        { name: "power_write", desc: "PC mode profile. 0 off (default) · 1 single-shot · 2 session." },
-        { name: "rgb_write", desc: "RGB LED command. 2 session (default) · 1 single-shot · 0 off." },
+        { name: "read_config", desc: "Read-only config: board id and current power mode. GET only. 2 on (default)." },
+        { name: "power_write", desc: "PC mode profile. 2 on (default) · 1 single-shot · 0 off." },
+        { name: "rgb_write", desc: "RGB LED command. 2 on (default) · 1 single-shot · 0 off." },
       ],
       kill: { name: "echo 0", desc: "Stops every write immediately — no module reload needed." },
     },

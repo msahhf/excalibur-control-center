@@ -104,8 +104,8 @@ CoolingPage::CoolingPage(QWidget *parent)
 {
     auto *root = PageUtils::makeCenteredColumn(this);
 
-    root->addWidget(PageUtils::pageTitle(tr("Cooling")));
-    root->addWidget(PageUtils::pageSubtitle(
+    root->addWidget(PageUtils::pageHeader(
+        tr("MONITOR"), tr("Cooling"),
         tr("How the cooling system responds to thermal load.")));
 
     m_stack = new QStackedWidget;

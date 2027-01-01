@@ -31,7 +31,10 @@ bool sameSnapshot(const TelemetrySnapshot &a, const TelemetrySnapshot &b)
            && a.cpuFanLabel == b.cpuFanLabel && a.gpuFanLabel == b.gpuFanLabel
            && a.boardValid == b.boardValid && a.boardName == b.boardName
            && a.powerModeValid == b.powerModeValid && a.powerMode == b.powerMode
-           && a.powerGate == b.powerGate && a.rgbGate == b.rgbGate;
+           && a.powerGate == b.powerGate && a.rgbGate == b.rgbGate
+           && a.kbdBacklightValid == b.kbdBacklightValid
+           && a.kbdBacklight == b.kbdBacklight
+           && a.powerWritable == b.powerWritable && a.rgbWritable == b.rgbWritable;
 }
 
 } // namespace
@@ -141,6 +144,10 @@ void TelemetryModel::poll()
     s.powerMode = t.powerMode;
     s.powerGate = t.powerGate;
     s.rgbGate = t.rgbGate;
+    s.kbdBacklightValid = t.kbdBacklightValid;
+    s.kbdBacklight = t.kbdBacklight;
+    s.powerWritable = t.powerWritable;
+    s.rgbWritable = t.rgbWritable;
 
     HistorySample h;
     h.timestampMs = monotonicMs();

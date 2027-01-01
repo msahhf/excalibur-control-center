@@ -4,24 +4,29 @@
 <context>
     <name>AboutPage</name>
     <message>
-        <location filename="../src/pages/aboutpage.cpp" line="+17"/>
+        <location filename="../src/pages/aboutpage.cpp" line="+18"/>
         <source>About</source>
         <translation>Hakkında</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+0"/>
+        <source>ABOUT</source>
+        <translation>HAKKINDA</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Native Linux control center for CASPER EXCALIBUR hardware.</source>
         <translation>CASPER EXCALIBUR donanımı için yerel Linux kontrol merkezi.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>Version %1</source>
         <translation>Sürüm %1</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Read-only telemetry edition</source>
-        <translation>Salt okunur telemetri sürümü</translation>
+        <source>Hardware control and telemetry edition</source>
+        <translation>Donanım kontrolü ve telemetri sürümü</translation>
     </message>
 </context>
 <context>
@@ -168,12 +173,17 @@
         <translation>Sıcaklık ve fan devri sabit</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Cooling</source>
         <translation>Soğutma</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+0"/>
+        <source>MONITOR</source>
+        <translation>İZLEME</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>How the cooling system responds to thermal load.</source>
         <translation>Soğutma sisteminin termal yüke verdiği yanıt.</translation>
     </message>
@@ -222,12 +232,17 @@
 <context>
     <name>DashboardPage</name>
     <message>
-        <location filename="../src/pages/dashboardpage.cpp" line="+94"/>
+        <location filename="../src/pages/dashboardpage.cpp" line="+95"/>
         <source>Dashboard</source>
         <translation>Gösterge paneli</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+0"/>
+        <source>MONITOR</source>
+        <translation>İZLEME</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>System state and hardware telemetry at a glance.</source>
         <translation>Sistem durumu ve donanım telemetrisi tek bakışta.</translation>
     </message>
@@ -246,7 +261,7 @@
     <name>DevicePage</name>
     <message>
         <location filename="../src/pages/devicepage.cpp" line="+28"/>
-        <location line="+160"/>
+        <location line="+161"/>
         <location line="+3"/>
         <location line="+15"/>
         <source>Not available</source>
@@ -264,7 +279,8 @@
         <translation>Bu makinenin donanım ve yazılım arayüzü ayrıntıları.</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="-2"/>
+        <location line="+29"/>
         <source>SYSTEM</source>
         <translation>SİSTEM</translation>
     </message>
@@ -478,12 +494,12 @@
         <translation>%1 sn</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
         <source>Diagnostics</source>
         <translation>Tanılama</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>The application&apos;s current knowledge, and an export for support.</source>
         <translation>Uygulamanın o anki bilgileri ve destek için bir dışa aktarma.</translation>
     </message>
@@ -524,7 +540,8 @@
         <translation>Açık kalma süresi</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-31"/>
+        <location line="+33"/>
         <source>SYSTEM</source>
         <translation>SİSTEM</translation>
     </message>
@@ -836,88 +853,22 @@
 <context>
     <name>LightingPage</name>
     <message>
-        <location filename="../src/pages/lightingpage.cpp" line="+847"/>
+        <location filename="../src/pages/lightingpage.cpp" line="+911"/>
         <source>Lighting</source>
         <translation>Aydınlatma</translation>
     </message>
     <message>
-        <source>Send one RGB LED command, only while an administrator has armed the driver&apos;s write gate.</source>
-        <translation type="vanished">Yalnızca bir yönetici sürücünün yazma kapısını açtığında tek bir RGB LED komutu gönderin.</translation>
-    </message>
-    <message>
-        <source>LED command</source>
-        <translation type="vanished">LED komutu</translation>
-    </message>
-    <message>
-        <source>Zone</source>
-        <translation type="vanished">Bölge</translation>
-    </message>
-    <message>
-        <source>Effect</source>
-        <translation type="vanished">Efekt</translation>
-    </message>
-    <message>
-        <source>ZONE</source>
-        <translation type="vanished">BÖLGE</translation>
-    </message>
-    <message>
+        <location line="+128"/>
         <source>EFFECT</source>
-        <translation type="vanished">EFEKT</translation>
+        <translation>EFEKT</translation>
     </message>
     <message>
-        <source>Brightness level (0-2)</source>
-        <translation type="vanished">Parlaklık düzeyi (0-2)</translation>
-    </message>
-    <message>
-        <source>BRIGHTNESS LEVEL (0-2)</source>
-        <translation type="vanished">PARLAKLIK DÜZEYİ (0-2)</translation>
-    </message>
-    <message>
-        <source>Red</source>
-        <translation type="vanished">Kırmızı</translation>
-    </message>
-    <message>
-        <source>Green</source>
-        <translation type="vanished">Yeşil</translation>
-    </message>
-    <message>
-        <source>Blue</source>
-        <translation type="vanished">Mavi</translation>
-    </message>
-    <message>
-        <source>Command preview color</source>
-        <translation type="vanished">Komut önizleme rengi</translation>
-    </message>
-    <message>
+        <location line="+34"/>
         <source>COLOUR</source>
-        <translation type="vanished">RENK</translation>
+        <translation>RENK</translation>
     </message>
     <message>
-        <source>Send command</source>
-        <translation type="vanished">Komutu gönder</translation>
-    </message>
-    <message>
-        <source>How writes are gated</source>
-        <translation type="vanished">Yazmalar nasıl korunuyor</translation>
-    </message>
-    <message>
-        <source>Read-only by default. Writes only happen after an administrator arms the driver gate:
-  single-shot (one command, then the gate closes):
-    echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
-  kill switch (stop all writes immediately):
-    echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write</source>
-        <translation type="vanished">Varsayılan salt okunur. Yazma yalnızca bir yönetici sürücü kapısını açtıktan sonra olur:
-  tek atış (bir komut, sonra kapı kapanır):
-    echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
-  kill switch (tüm yazmaları hemen durdurur):
-    echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write</translation>
-    </message>
-    <message>
-        <source>The colour above is a preview of the command, not the LED&apos;s current state: this protocol has no verified read-back. A refused or failed command is reported and nothing is retried automatically. To return to the previous lighting, send the Off effect (with the gate armed) or restore it from the firmware/Windows side.</source>
-        <translation type="vanished">Yukarıdaki renk komutun önizlemesidir, LED&apos;in şu anki durumu değildir: bu protokolde doğrulanmış geri okuma yoktur. Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için (kapı açıkken) Kapalı efektini gönderin ya da firmware/Windows tarafından geri yükleyin.</translation>
-    </message>
-    <message>
-        <location line="-790"/>
+        <location line="-1003"/>
         <source>Zone A</source>
         <translation>Bölge A</translation>
     </message>
@@ -973,12 +924,17 @@
         <translation>Parlaklık</translation>
     </message>
     <message>
-        <location line="+122"/>
+        <location line="+171"/>
+        <source>CONTROL</source>
+        <translation>KONTROL</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>LED control: pick a zone, an effect, a colour and a brightness level.</source>
         <translation>LED kontrolü: bir bölge, efekt, renk ve parlaklık düzeyi seçin.</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+85"/>
         <source>Select all zones</source>
         <translation>Tüm bölgeleri seç</translation>
     </message>
@@ -1019,12 +975,12 @@
         <translation>Kapalı</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+29"/>
         <source>Command preview colour</source>
         <translation>Komut önizleme rengi</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+33"/>
         <source>Office</source>
         <translation>Ofis</translation>
     </message>
@@ -1046,17 +1002,22 @@
     <message>
         <location line="+5"/>
         <source>Profile preset — fills the controls above; nothing is sent until you press Apply.</source>
-        <translation>Profil ön ayarı — yukarıdaki kontrolleri doldurur; Uygula'ya basmadan hiçbir şey gönderilmez.</translation>
+        <translation>Profil ön ayarı — yukarıdaki kontrolleri doldurur; Uygula&apos;ya basmadan hiçbir şey gönderilmez.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+6"/>
+        <source>PROFILE</source>
+        <translation>PROFİL</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Apply</source>
         <translation>Uygula</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>The preview shows the command, not the LED&apos;s current state (this protocol has no verified read-back). A refused or failed command is reported and nothing is retried automatically. To return to the previous lighting, choose Off and Apply, or restore it from Windows.</source>
-        <translation>Önizleme komutu gösterir, LED'in şu anki durumunu değil (bu protokolde doğrulanmış geri okuma yok). Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için Kapalı'yı seçip Uygula'ya basın ya da Windows tarafından geri yükleyin.</translation>
+        <translation>Önizleme komutu gösterir, LED&apos;in şu anki durumunu değil (bu protokolde doğrulanmış geri okuma yok). Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için Kapalı&apos;yı seçip Uygula&apos;ya basın ya da Windows tarafından geri yükleyin.</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -1069,7 +1030,7 @@
         <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. Aydınlatma, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+187"/>
         <source>Active zone: all zones (%1)</source>
         <translation>Etkin bölge: tüm bölgeler (%1)</translation>
     </message>
@@ -1084,51 +1045,72 @@
         <translation>R %1 · G %2 · B %3</translation>
     </message>
     <message>
-        <location line="+17"/>
-        <source>Write gate: unavailable.</source>
-        <translation>Yazma kapısı: kullanılamıyor.</translation>
+        <location line="+19"/>
+        <source>Last applied: nothing yet (saved locally only).</source>
+        <translation>Son uygulanan: henüz yok (yalnızca yerel kayıt).</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Write gate: single-shot armed — one command is allowed, then it closes.</source>
-        <translation>Yazma kapısı: tek atış açık — bir komut izinli, sonra kapanır.</translation>
+        <location line="+5"/>
+        <source>Last applied: %1 · %2 · %3 · RGB %4 %5 %6 (saved locally; the firmware does not report LED state).</source>
+        <translation>Son uygulanan: %1 · %2 · %3 · RGB %4 %5 %6 (yerel kayıt; firmware LED durumunu bildirmez).</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Write gate: session armed — stays open until disarmed.</source>
-        <translation>Yazma kapısı: oturum açık — kapatılana kadar açık kalır.</translation>
+        <location line="+12"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Write gate: closed — read-only.</source>
-        <translation>Yazma kapısı: kapalı — salt okunur.</translation>
+        <location line="+63"/>
+        <source>Firmware keyboard backlight (Fn+Space): %1</source>
+        <translation>Firmware klavye arka ışığı (Fn+Space): %1</translation>
     </message>
     <message>
-        <location line="+54"/>
-        <source>Command sent: %1 · %2 · brightness %3 · RGB %4 %5 %6.</source>
-        <translation>Komut gönderildi: %1 · %2 · parlaklık %3 · RGB %4 %5 %6.</translation>
+        <location line="+2"/>
+        <source>Firmware keyboard backlight (Fn+Space): —</source>
+        <translation>Firmware klavye arka ışığı (Fn+Space): —</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>The single-shot gate is now closed; re-arm it to send another command.</source>
-        <translation>Tek atış kapısı artık kapalı; başka bir komut için yeniden açın.</translation>
+        <location line="+24"/>
+        <source>Command sent. The single-shot gate is now closed; re-arm it to send another command.</source>
+        <translation>Komut gönderildi. Tek atış kapısı artık kapalı; başka bir komut için yeniden açın.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+13"/>
+        <source>Not sent: no write access. The driver gate is open, but this account cannot write the driver attribute. Install driver/70-excalibur-wmi.rules or run the app as root.</source>
+        <translation>Gönderilmedi: yazma erişimi yok. Sürücü kapısı açık, ancak bu hesap sürücü özniteliğine yazamıyor. driver/70-excalibur-wmi.rules dosyasını kurun ya da uygulamayı root olarak çalıştırın.</translation>
+    </message>
+    <message>
+        <location line="-4"/>
         <source>Not sent: the command is not valid.</source>
         <translation>Gönderilmedi: komut geçerli değil.</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Not sent: the write gate is closed (read-only), or this user has no write access. Arm the gate first.</source>
-        <translation>Gönderilmedi: yazma kapısı kapalı (salt okunur) ya da bu kullanıcının yazma erişimi yok. Önce kapıyı açın.</translation>
+        <location line="-90"/>
+        <source>Lighting control: unavailable.</source>
+        <translation>Aydınlatma kontrolü: kullanılamıyor.</translation>
     </message>
     <message>
-        <source>Not sent: the write gate is closed (read-only). Arm single-shot or session mode in the driver first.</source>
-        <translation type="vanished">Gönderilmedi: yazma kapısı kapalı (salt okunur). Önce sürücüde tek atış veya oturum modunu açın.</translation>
+        <location line="+3"/>
+        <source>Lighting control: single-shot armed — one command is allowed, then it closes.</source>
+        <translation>Aydınlatma kontrolü: tek atış açık — bir komut izinli, sonra kapanır.</translation>
     </message>
     <message>
         <location line="+4"/>
+        <source>Lighting control: enabled — commands are allowed.</source>
+        <translation>Aydınlatma kontrolü: etkin — komutlara izin veriliyor.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lighting control: enabled, but this account has no write access. Install driver/70-excalibur-wmi.rules or run as root.</source>
+        <translation>Aydınlatma kontrolü: etkin, ancak bu hesabın yazma erişimi yok. driver/70-excalibur-wmi.rules dosyasını kurun ya da root olarak çalıştırın.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Lighting control: read-only — writes are disabled by the driver.</source>
+        <translation>Aydınlatma kontrolü: salt okunur — yazmalar sürücü tarafından devre dışı.</translation>
+    </message>
+    <message>
+        <location line="+87"/>
         <source>Not sent: the EC interface is not available.</source>
         <translation>Gönderilmedi: EC arayüzü kullanılamıyor.</translation>
     </message>
@@ -1147,54 +1129,79 @@
     <name>MainWindow</name>
     <message>
         <location filename="../src/mainwindow.cpp" line="+142"/>
-        <location line="+93"/>
+        <source>MONITOR</source>
+        <translation>İZLEME</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+102"/>
         <source>Dashboard</source>
         <translation>Gösterge paneli</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-101"/>
+        <location line="+102"/>
         <source>Cooling</source>
         <translation>Soğutma</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-101"/>
+        <source>CONTROL</source>
+        <translation>KONTROL</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+101"/>
         <source>PC mode</source>
         <translation>PC modu</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-100"/>
+        <location line="+101"/>
         <source>Lighting</source>
         <translation>Aydınlatma</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-100"/>
+        <source>SYSTEM</source>
+        <translation>SİSTEM</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+100"/>
         <source>Device</source>
         <translation>Cihaz</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-99"/>
+        <location line="+100"/>
         <source>Diagnostics</source>
         <translation>Tanılama</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-99"/>
+        <location line="+100"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-99"/>
+        <location line="+100"/>
         <source>About</source>
         <translation>Hakkında</translation>
     </message>
     <message>
-        <location line="+147"/>
+        <location line="-86"/>
+        <source>excalibur-wmi connected</source>
+        <translation>excalibur-wmi bağlı</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Driver not loaded</source>
+        <translation>Sürücü yüklü değil</translation>
+    </message>
+    <message>
+        <location line="+232"/>
         <source>Running in the system tray. Use the tray icon to reopen or quit.</source>
         <translation>Uygulama sistem tepsisinde çalışıyor. Yeniden açmak veya çıkmak için tepsi simgesini kullanın.</translation>
     </message>
@@ -1225,24 +1232,27 @@
 <context>
     <name>PcModePage</name>
     <message>
-        <location filename="../src/pages/pcmodepage.cpp" line="+21"/>
-        <location line="+20"/>
-        <location line="+7"/>
+        <location filename="../src/pages/pcmodepage.cpp" line="+205"/>
         <source>PC mode</source>
         <translation>PC modu</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="+0"/>
+        <source>CONTROL</source>
+        <translation>KONTROL</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>The power profile the firmware currently holds, and a gated control to change it.</source>
         <translation>Firmware&apos;in şu anda tuttuğu güç profili ve onu değiştiren kapılı kontrol.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="-174"/>
         <source>Unknown</source>
         <translation>Bilinmiyor</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-5"/>
         <source>High performance</source>
         <translation>Yüksek performans</translation>
     </message>
@@ -1257,35 +1267,77 @@
         <translation>Ofis</translation>
     </message>
     <message>
-        <location line="+32"/>
-        <source>Read-only by default. Writes only happen after an administrator arms the driver gate:
-  single-shot (one change, then the gate closes):
-    echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
-  kill switch (stop all writes immediately):
-    echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write</source>
-        <translation>Varsayılan salt okunur. Yazma yalnızca bir yönetici sürücü kapısını açtıktan sonra olur:
-  tek atış (bir değişiklik, sonra kapı kapanır):
-    echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
-  kill switch (tüm yazmaları hemen durdurur):
-    echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write</translation>
+        <location line="+10"/>
+        <source>Maximum platform power and thermal limits</source>
+        <translation>Maksimum platform güç ve termal limitleri</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+2"/>
+        <source>Balanced gaming profile</source>
+        <translation>Dengeli oyun profili</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lower power limits for quiet, efficient work</source>
+        <translation>Sessiz ve verimli çalışma için daha düşük güç limitleri</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The firmware did not report a known profile.</source>
+        <translation>Firmware bilinen bir profil bildirmedi.</translation>
+    </message>
+    <message>
+        <location line="+182"/>
+        <source>CURRENT PROFILE</source>
+        <translation>GÜNCEL PROFİL</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>The profile is stored in the embedded controller and sets the platform power and thermal limits the firmware reports. The driver verifies each change by reading the mode back; a refused or mismatched write is reported as an error. It does not command the fan: this hardware has no fan-speed command.</source>
+        <translation>Profil gömülü denetleyicide saklanır ve firmware&apos;in bildirdiği platform güç ve termal limitlerini ayarlar. Sürücü her değişikliği modu geri okuyarak doğrular; reddedilen veya uyuşmayan yazma hata olarak bildirilir. Fanı komuta etmez: bu donanımda fan hızı komutu yoktur.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>If the firmware refuses a change or the read-back does not match, nothing is rewritten automatically. Activate exactly the profile you want next. To restore an earlier profile, select it again — or restore it from Windows.</source>
+        <translation>Firmware bir değişikliği reddederse veya geri okuma uyuşmazsa hiçbir şey otomatik olarak yeniden yazılmaz. Sıradaki profili tam olarak istediğinizi seçin. Önceki bir profile dönmek için onu yeniden seçin — ya da Windows tarafından geri yükleyin.</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>Control: unavailable.</source>
+        <translation>Kontrol: kullanılamıyor.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Control: single-shot armed — one change is allowed, then it closes.</source>
+        <translation>Kontrol: tek atış açık — bir değişiklik izinli, sonra kapanır.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Control: enabled — profile changes are allowed.</source>
+        <translation>Kontrol: etkin — profil değişikliklerine izin veriliyor.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Control: enabled, but this account has no write access. Install driver/70-excalibur-wmi.rules or run as root.</source>
+        <translation>Kontrol: etkin, ancak bu hesabın yazma erişimi yok. driver/70-excalibur-wmi.rules dosyasını kurun ya da root olarak çalıştırın.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Control: read-only — writes are disabled by the driver.</source>
+        <translation>Kontrol: salt okunur — yazmalar sürücü tarafından devre dışı.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Not changed: no write access. The driver gate is open, but this account cannot write the driver attribute. Install driver/70-excalibur-wmi.rules or run the app as root.</source>
+        <translation>Değiştirilmedi: yazma erişimi yok. Sürücü kapısı açık, ancak bu hesap sürücü özniteliğine yazamıyor. driver/70-excalibur-wmi.rules dosyasını kurun ya da uygulamayı root olarak çalıştırın.</translation>
+    </message>
+    <message>
+        <location line="-111"/>
         <source>What it changes</source>
         <translation>Neyi değiştirir</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>The profile is stored in the embedded controller and sets the platform power and thermal limits the firmware reports (720 / 240 / 160 for high performance, gaming and office). The driver verifies the write by reading the mode back; a refused or mismatched write is reported as an error. It does not command the fan: on this hardware there is no fan-speed command to send.</source>
-        <translation>Profil gömülü denetleyicide saklanır ve firmware&apos;in bildirdiği platform güç ve termal limitlerini ayarlar (yüksek performans, oyun ve ofis için 720 / 240 / 160). Sürücü yazmayı modu geri okuyarak doğrular; reddedilen veya uyuşmayan yazma hata olarak bildirilir. Fanı komuta etmez: bu donanımda gönderilecek bir fan hızı komutu yoktur.</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>If the firmware refuses a change or the read-back does not match, the value is shown as unknown or unchanged and nothing is rewritten automatically. To return to an earlier profile, arm the gate again and select it — or restore it from the firmware/Windows side.</source>
-        <translation>Firmware bir değişikliği reddederse veya geri okuma uyuşmazsa değer bilinmiyor ya da değişmemiş olarak gösterilir ve hiçbir şey otomatik olarak yeniden yazılmaz. Önceki bir profile dönmek için kapıyı yeniden açıp profili seçin — ya da firmware/Windows tarafından geri yükleyin.</translation>
-    </message>
-    <message>
-        <location line="+23"/>
+        <location line="+36"/>
         <source>PC mode unavailable</source>
         <translation>PC modu kullanılamıyor</translation>
     </message>
@@ -1295,32 +1347,12 @@
         <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. PC modu, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Board model: %1</source>
         <translation>Kart modeli: %1</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Write gate: unavailable.</source>
-        <translation>Yazma kapısı: kullanılamıyor.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Write gate: single-shot armed — one change is allowed, then it closes.</source>
-        <translation>Yazma kapısı: tek atış açık — bir değişiklik izinli, sonra kapanır.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Write gate: session armed — stays open until disarmed.</source>
-        <translation>Yazma kapısı: oturum açık — kapatılana kadar açık kalır.</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Write gate: closed — read-only.</source>
-        <translation>Yazma kapısı: kapalı — salt okunur.</translation>
-    </message>
-    <message>
-        <location line="+38"/>
+        <location line="+50"/>
         <source>Change accepted by the driver; waiting for the verified read-back.</source>
         <translation>Değişiklik sürücü tarafından kabul edildi; doğrulanmış geri okuma bekleniyor.</translation>
     </message>
@@ -1330,12 +1362,7 @@
         <translation>Değiştirilmedi: istenen PC modu geçerli değil.</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Not changed: the write gate is closed (read-only). Arm single-shot or session mode in the driver first.</source>
-        <translation>Değiştirilmedi: yazma kapısı kapalı (salt okunur). Önce sürücüde tek atış veya oturum modunu açın.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>Not changed: the EC interface is not available.</source>
         <translation>Değiştirilmedi: EC arayüzü kullanılamıyor.</translation>
     </message>
@@ -1353,12 +1380,17 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/pages/settingspage.cpp" line="+46"/>
+        <location filename="../src/pages/settingspage.cpp" line="+47"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+0"/>
+        <source>SYSTEM</source>
+        <translation>SİSTEM</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Application preferences. Changes are saved immediately; language changes apply on restart.</source>
         <translation>Uygulama tercihleri. Değişiklikler hemen kaydedilir; dil değişiklikleri yeniden başlatmada geçerli olur.</translation>
     </message>
@@ -1431,6 +1463,14 @@
     </message>
 </context>
 <context>
+    <name>Sidebar</name>
+    <message>
+        <location filename="../src/navigation/sidebar.cpp" line="+442"/>
+        <source>Driver not loaded</source>
+        <translation>Sürücü yüklü değil</translation>
+    </message>
+</context>
+<context>
     <name>Sparkline</name>
     <message>
         <location filename="../src/components/sparkline.cpp" line="+72"/>
@@ -1459,7 +1499,7 @@
 <context>
     <name>TelemetryModel</name>
     <message>
-        <location filename="../src/app/telemetrymodel.cpp" line="+132"/>
+        <location filename="../src/app/telemetrymodel.cpp" line="+135"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>

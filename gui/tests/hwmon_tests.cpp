@@ -240,6 +240,22 @@ int main()
         CHECK(t.powerMode == ExcPowerMode::Gaming);
         CHECK(t.powerGate == 0);
         CHECK(t.rgbGate == 0);
+        CHECK(!t.kbdBacklightValid); // attribute absent -> unset
+
+        // Firmware keyboard backlight level: valid 0..2 only.
+        CHECK(writeFile(devDir + QStringLiteral("/kbd_backlight"), "1\n"));
+        t = client.read();
+        CHECK(t.kbdBacklightValid);
+        CHECK(t.kbdBacklight == 1);
+        CHECK(writeFile(devDir + QStringLiteral("/kbd_backlight"), "2\n"));
+        t = client.read();
+        CHECK(t.kbdBacklightValid && t.kbdBacklight == 2);
+        CHECK(writeFile(devDir + QStringLiteral("/kbd_backlight"), "3\n"));
+        t = client.read();
+        CHECK(!t.kbdBacklightValid);
+        CHECK(writeFile(devDir + QStringLiteral("/kbd_backlight"), "x\n"));
+        t = client.read();
+        CHECK(!t.kbdBacklightValid);
 
         // Gate closed (default): no write is attempted at all, files stay intact.
         CHECK(client.writePowerMode(2) == ExcWriteResult::PermissionDenied);
