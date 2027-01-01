@@ -33,6 +33,20 @@ struct TelemetrySnapshot {
     QString gpuLabel;
     QString cpuFanLabel;
     QString gpuFanLabel;
+
+    // Optional board identity (driver loaded with read_config > 0). Stays
+    // unset when the driver does not report a known board code.
+    bool boardValid = false;
+    QString boardName;
+
+    // Optional EC power mode (same gate). Unset when not reported.
+    bool powerModeValid = false;
+    ExcPowerMode powerMode = ExcPowerMode::Unknown;
+
+    // Driver write gates (0 = off, 1 = single-shot, 2 = session). 0 means the
+    // UI must stay read-only; a missing attribute also reads as 0.
+    int powerGate = 0;
+    int rgbGate = 0;
 };
 
 // One history tick (1 sample/second). Kept in memory only; session only.
@@ -63,6 +77,15 @@ public:
 
     void start(int intervalMs = 1000);
     void pollNow();
+
+    // Write the EC power mode through the driver and refresh the snapshot.
+    // Returns why it failed, if it did; the UI never has to guess. The driver
+    // may consume a single-shot gate, so the snapshot is refreshed either way.
+    ExcWriteResult setPowerMode(int mode);
+
+    // Send one RGB LED command through the driver and refresh the snapshot.
+    ExcWriteResult setRgb(const Lighting::Command &command);
+
     // Change the polling interval without recreating the timer or forcing an
     // immediate read (used by the refresh-interval setting).
     void setInterval(int intervalMs);

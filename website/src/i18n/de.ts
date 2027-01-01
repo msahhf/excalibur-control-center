@@ -41,6 +41,7 @@ export const de: Dict = {
       "60-Sekunden-Verlauf",
       "Diagnose-Export",
       "Kein Root nötig",
+      "Opt-in-Schreibzugriffe, standardmäßig aus",
     ],
     shotTitle: "Übersicht",
     shotAlt:
@@ -87,21 +88,31 @@ export const de: Dict = {
   readonly: {
     heading: "Lesen, nicht steuern.",
     lead:
-      "Die App liest Telemetrie. Sie ändert weder Lüfterdrehzahl noch Leistungsgrenzen oder Beleuchtung — diese Fähigkeit ist nicht enthalten, und kein Bildschirm täuscht etwas anderes vor.",
+      "Telemetrie ist standardmäßig nur lesbar. Leistungsprofil- und Beleuchtungsbefehle gibt es nur als Opt-in-Treibersperren, die aus sind, bis ein Administrator sie öffnet — und die Lüfterdrehzahl wird nie gesteuert.",
     messages: [
       {
-        title: "Lesen, nicht steuern",
-        body: "Jeder Wert stammt aus einer Nur-Lesen-Quelle. Nichts wird an die Hardware zurückgeschrieben.",
+        title: "Standardmäßig nur Lesen",
+        body: "Jeder Telemetriewert stammt aus einer Nur-Lesen-Quelle. Nichts wird zurückgeschrieben, solange keine Schreibsperre ausdrücklich geöffnet ist.",
       },
       {
         title: "Eine Telemetriequelle",
         body: "Die Oberfläche liest ein einzelnes Nur-Lesen-hwmon/sysfs-Gerät, das der Treiber bereitstellt.",
       },
       {
-        title: "Keine Hardware-Abstimmung",
-        body: "Lüfterdrehzahl, Leistungsgrenzen und RGB liegen bewusst außerhalb des Umfangs.",
+        title: "Gesperrt, nicht automatisch",
+        body: "PC-Modus und RGB bleiben deaktiviert, bis ein Administrator eine Treibersperre öffnet; Einzelschuss und ein Kill-Switch begrenzen jeden Schreibvorgang.",
       },
     ],
+    gates: {
+      title: "Opt-in-Schreibsperren",
+      lead: "Drei unabhängige Treiberparameter — jeweils 0 (aus) als Standard und zur Laufzeit als Kill-Switch schreibbar.",
+      items: [
+        { name: "read_config", desc: "Optionale Nur-Lesen-Konfiguration: Board-ID und aktueller Leistungsmodus. Nur GET." },
+        { name: "power_write", desc: "PC-Modus-Profil. 0 aus · 1 Einzelschuss · 2 Sitzung." },
+        { name: "rgb_write", desc: "RGB-LED-Befehl. 0 aus · 1 Einzelschuss · 2 Sitzung." },
+      ],
+      kill: { name: "echo 0", desc: "Stoppt jeden Schreibvorgang sofort — ohne Neuladen des Moduls." },
+    },
     diagram: {
       caption: "Telemetrie fließt in eine Richtung — von den Sensoren zum Bildschirm.",
       boundary: "NUR-LESEN-GRENZE",

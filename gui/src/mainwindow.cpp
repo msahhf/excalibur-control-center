@@ -11,6 +11,8 @@
 #include "pages/dashboardpage.h"
 #include "pages/devicepage.h"
 #include "pages/diagnosticspage.h"
+#include "pages/lightingpage.h"
+#include "pages/pcmodepage.h"
 #include "pages/settingspage.h"
 #include "theme/theme.h"
 
@@ -116,6 +118,8 @@ void MainWindow::installCentral()
 
     m_dashboard = new DashboardPage;
     m_cooling = new CoolingPage;
+    m_pcMode = new PcModePage;
+    m_lighting = new LightingPage;
     m_device = new DevicePage;
     m_diagnostics = new DiagnosticsPage;
     m_settingsPage = new SettingsPage;
@@ -123,10 +127,12 @@ void MainWindow::installCentral()
 
     m_pages->addPage(m_dashboard);    // 0
     m_pages->addPage(m_cooling);      // 1
-    m_pages->addPage(m_device);       // 2
-    m_pages->addPage(m_diagnostics);  // 3
-    m_pages->addPage(m_settingsPage); // 4
-    m_pages->addPage(m_about);        // 5
+    m_pages->addPage(m_pcMode);       // 2
+    m_pages->addPage(m_lighting);     // 3
+    m_pages->addPage(m_device);       // 4
+    m_pages->addPage(m_diagnostics);  // 5
+    m_pages->addPage(m_settingsPage); // 6
+    m_pages->addPage(m_about);        // 7
 
     root->addWidget(m_sidebar);
     root->addWidget(m_pages, 1);
@@ -135,6 +141,8 @@ void MainWindow::installCentral()
 
     m_sidebar->addItem(tr("Dashboard"), Sidebar::Icon::Dashboard);
     m_sidebar->addItem(tr("Cooling"), Sidebar::Icon::Cooling);
+    m_sidebar->addItem(tr("PC mode"), Sidebar::Icon::Power);
+    m_sidebar->addItem(tr("Lighting"), Sidebar::Icon::Lighting);
     m_sidebar->addItem(tr("Device"), Sidebar::Icon::Device);
     m_sidebar->addItem(tr("Diagnostics"), Sidebar::Icon::Diagnostics);
     m_sidebar->addItem(tr("Settings"), Sidebar::Icon::Settings);
@@ -145,7 +153,20 @@ void MainWindow::installCentral()
     // Telemetry: single source of truth; pages receive snapshots, never sysfs.
     connect(m_model, &TelemetryModel::updated, m_dashboard, &DashboardPage::setSnapshot);
     connect(m_model, &TelemetryModel::updated, m_cooling, &CoolingPage::setTelemetry);
+    connect(m_model, &TelemetryModel::updated, m_pcMode, &PcModePage::setTelemetry);
+    connect(m_model, &TelemetryModel::updated, m_lighting, &LightingPage::setTelemetry);
     connect(m_model, &TelemetryModel::updated, m_device, &DevicePage::setSnapshot);
+
+    // The two opt-in hardware actions: the page asks, the model writes through
+    // the driver's gate, the page reports the outcome. The window never writes
+    // to sysfs itself.
+    connect(m_pcMode, &PcModePage::powerModeRequested, this, [this](int mode) {
+        m_pcMode->showPowerModeResult(m_model->setPowerMode(mode));
+    });
+    connect(m_lighting, &LightingPage::rgbRequested, this,
+            [this](const Lighting::Command &cmd) {
+                m_lighting->showRgbResult(m_model->setRgb(cmd));
+            });
 
     m_pages->setCurrentIndex(0);
     m_sidebar->setCurrentIndex(0);
@@ -183,6 +204,12 @@ void MainWindow::pushCurrentTelemetry(int index)
         m_cooling->setTelemetry(s, h);
         break;
     case 2:
+        m_pcMode->setTelemetry(s, h);
+        break;
+    case 3:
+        m_lighting->setTelemetry(s, h);
+        break;
+    case 4:
         m_device->setSnapshot(s, h);
         break;
     default:
@@ -196,6 +223,8 @@ void MainWindow::pushAllTelemetry()
     const QVector<HistorySample> &h = m_model->history();
     m_dashboard->setSnapshot(s, h);
     m_cooling->setTelemetry(s, h);
+    m_pcMode->setTelemetry(s, h);
+    m_lighting->setTelemetry(s, h);
     m_device->setSnapshot(s, h);
     refreshDiagnostics();
 }
@@ -205,10 +234,12 @@ QString MainWindow::pageName(int index) const
     switch (index) {
     case 0: return tr("Dashboard");
     case 1: return tr("Cooling");
-    case 2: return tr("Device");
-    case 3: return tr("Diagnostics");
-    case 4: return tr("Settings");
-    case 5: return tr("About");
+    case 2: return tr("PC mode");
+    case 3: return tr("Lighting");
+    case 4: return tr("Device");
+    case 5: return tr("Diagnostics");
+    case 6: return tr("Settings");
+    case 7: return tr("About");
     default: break;
     }
     return QString();

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- AppStream metadata for EXCALIBUR Control Center.
-     Only verified, implemented features are described: this is a read-only
-     telemetry/monitor application. There is NO fan control, RGB, power or
-     performance-mode control. -->
+     Describes the default behaviour: read-only telemetry. Optional opt-in
+     power-profile and RGB LED write gates exist in the driver and are off by
+     default (see docs/safe-write-design.md); there is NO fan control. -->
 <component type="desktop-application">
   <id>excalibur-control-center.desktop</id>
   <name>EXCALIBUR Control Center</name>
@@ -17,7 +17,7 @@
       live thermal and cooling telemetry exposed by CASPER EXCALIBUR laptops
       through the Linux hwmon interface.
     </p>
-    <p>It is strictly read-only and runs entirely as a normal user:</p>
+    <p>By default it is strictly read-only and runs entirely as a normal user:</p>
     <ul>
       <li>CPU and GPU temperature</li>
       <li>CPU and GPU fan RPM telemetry</li>
@@ -28,8 +28,10 @@
       <li>System tray with background operation</li>
     </ul>
     <p>
-      The application never writes to the hardware. It does not control fans, does
-      not provide RGB, power or performance modes, and never requires root.
+      The application performs no hardware writes by default. Optional PC-mode and
+      RGB lighting commands are only available after an administrator explicitly
+      arms a driver write gate (single-shot or session), and every write can be
+      stopped immediately with a kill switch. Fan control is not provided.
     </p>
   </description>
 

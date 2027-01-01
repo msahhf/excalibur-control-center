@@ -28,7 +28,10 @@ bool sameSnapshot(const TelemetrySnapshot &a, const TelemetrySnapshot &b)
            && a.cpuFanRpm == b.cpuFanRpm && a.gpuFanRpm == b.gpuFanRpm
            && a.driverName == b.driverName && a.hwmonPath == b.hwmonPath
            && a.cpuLabel == b.cpuLabel && a.gpuLabel == b.gpuLabel
-           && a.cpuFanLabel == b.cpuFanLabel && a.gpuFanLabel == b.gpuFanLabel;
+           && a.cpuFanLabel == b.cpuFanLabel && a.gpuFanLabel == b.gpuFanLabel
+           && a.boardValid == b.boardValid && a.boardName == b.boardName
+           && a.powerModeValid == b.powerModeValid && a.powerMode == b.powerMode
+           && a.powerGate == b.powerGate && a.rgbGate == b.rgbGate;
 }
 
 } // namespace
@@ -53,6 +56,22 @@ void TelemetryModel::start(int intervalMs)
 void TelemetryModel::pollNow()
 {
     poll();
+}
+
+ExcWriteResult TelemetryModel::setPowerMode(int mode)
+{
+    const ExcWriteResult result = m_client.writePowerMode(mode);
+    // Refresh even on failure: a single-shot gate may have been consumed, and
+    // the UI must show the gate/readback the driver actually holds.
+    poll();
+    return result;
+}
+
+ExcWriteResult TelemetryModel::setRgb(const Lighting::Command &command)
+{
+    const ExcWriteResult result = m_client.writeRgb(command);
+    poll();
+    return result;
 }
 
 void TelemetryModel::setInterval(int intervalMs)
@@ -114,6 +133,14 @@ void TelemetryModel::poll()
     s.gpuLabel = AppState::displaySensorLabel(t.gpuTempLabel, tr("GPU"));
     s.cpuFanLabel = AppState::displaySensorLabel(t.cpuFanLabel, tr("CPU Fan"));
     s.gpuFanLabel = AppState::displaySensorLabel(t.gpuFanLabel, tr("GPU Fan"));
+
+    // Optional board identity, EC power mode and the safe-write gates.
+    s.boardValid = t.boardValid;
+    s.boardName = t.boardName;
+    s.powerModeValid = t.powerModeValid;
+    s.powerMode = t.powerMode;
+    s.powerGate = t.powerGate;
+    s.rgbGate = t.rgbGate;
 
     HistorySample h;
     h.timestampMs = monotonicMs();

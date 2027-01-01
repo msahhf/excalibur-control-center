@@ -41,6 +41,27 @@ export function ReadOnly() {
           ))}
         </ul>
 
+        <dl className="ro-gates" aria-label={t.readonly.gates.title}>
+          <div className="ro-gates__head">
+            <dt>{t.readonly.gates.title}</dt>
+            <dd>{t.readonly.gates.lead}</dd>
+          </div>
+          {t.readonly.gates.items.map((item) => (
+            <div className="ro-gates__row" key={item.name}>
+              <dt>
+                <code translate="no">{item.name}</code>
+              </dt>
+              <dd>{item.desc}</dd>
+            </div>
+          ))}
+          <div className="ro-gates__row ro-gates__row--kill">
+            <dt>
+              <code translate="no">{t.readonly.gates.kill.name}</code>
+            </dt>
+            <dd>{t.readonly.gates.kill.desc}</dd>
+          </div>
+        </dl>
+
         <figure className="ro-diagram">
           {/* Blueprint surface: faint blueprint grid + corner registration marks */}
           <span className="ro-diagram__grid" aria-hidden="true" />

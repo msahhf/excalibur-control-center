@@ -405,6 +405,70 @@
     border-left: 1px solid var(--line);
   }
 }
+/* Opt-in write gates: a datasheet-style definition list below the read-only
+   columns. Hairlines and mono keys only — the diagram stays the section's hero. */
+.ro-gates {
+  margin: clamp(1.8rem, 4vw, 2.8rem) 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0;
+}
+.ro-gates__head {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.95rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.ro-gates__head dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ro-gates__head dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+  max-width: 64ch;
+}
+.ro-gates__row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 0.32fr) minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  align-items: baseline;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.ro-gates__row dt {
+  margin: 0;
+}
+.ro-gates__row code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--signal);
+  background: rgba(62, 207, 224, 0.08);
+  border: 1px solid rgba(62, 207, 224, 0.22);
+  border-radius: var(--r-xs);
+  padding: 0.12rem 0.42rem;
+}
+.ro-gates__row dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+.ro-gates__row--kill code {
+  color: var(--warn);
+  background: rgba(224, 179, 82, 0.08);
+  border-color: rgba(224, 179, 82, 0.28);
+}
+@media (max-width: 560px) {
+  .ro-gates__row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+}
+
 .ro-diagram {
   position: relative;
   margin: clamp(2rem, 4vw, 3rem) 0 0;

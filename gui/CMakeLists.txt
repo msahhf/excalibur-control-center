@@ -48,6 +48,7 @@ add_executable(excalibur-control-center
     src/util/sensorrange.h
     src/app/version.h
     src/app/identity.h
+    src/app/lighting.h
     src/components/animatednumber.cpp
     src/components/animatednumber.h
     src/components/actionbutton.cpp
@@ -76,6 +77,10 @@ add_executable(excalibur-control-center
     src/pages/dashboardpage.h
     src/pages/coolingpage.cpp
     src/pages/coolingpage.h
+    src/pages/pcmodepage.cpp
+    src/pages/pcmodepage.h
+    src/pages/lightingpage.cpp
+    src/pages/lightingpage.h
     src/pages/devicepage.cpp
     src/pages/devicepage.h
     src/pages/diagnosticspage.cpp

@@ -37,7 +37,14 @@ export const en = {
     ctaDownload: "Download",
     scroll: "Scroll to telemetry",
     metaLabel: "At a glance",
-    facts: ["CPU / GPU temperature", "Fan RPM", "60-second history", "Diagnostics export", "No root required"],
+    facts: [
+      "CPU / GPU temperature",
+      "Fan RPM",
+      "60-second history",
+      "Diagnostics export",
+      "No root required",
+      "Opt-in writes, off by default",
+    ],
     shotTitle: "Dashboard",
     shotAlt:
       "Dashboard of the app: CPU and GPU temperatures with a 60-second history and fan speed in RPM",
@@ -83,21 +90,31 @@ export const en = {
   readonly: {
     heading: "Read, don't control.",
     lead:
-      "The app reads telemetry. It does not change fan speeds, power limits or lighting — that capability is not built in, and no screen pretends otherwise.",
+      "Telemetry is read-only by default. Power profile and lighting commands exist only as opt-in driver gates that are off unless an administrator arms them — and fan speed is never controlled.",
     messages: [
       {
-        title: "Read, don't control",
-        body: "Every value comes from a read-only source. Nothing is written back to the hardware.",
+        title: "Read-only by default",
+        body: "Every telemetry value comes from a read-only source. Nothing is written back unless a write gate is explicitly armed.",
       },
       {
         title: "One telemetry source",
         body: "The interface reads a single read-only hwmon/sysfs device exposed by the driver.",
       },
       {
-        title: "No hardware tuning",
-        body: "Fan speed, power limits and RGB are out of scope by design.",
+        title: "Gated, not automatic",
+        body: "PC mode and RGB stay disabled until an administrator opens a driver gate; single-shot arming and a kill switch limit every write.",
       },
     ],
+    gates: {
+      title: "Opt-in write gates",
+      lead: "Three independent driver parameters — each 0 (off) by default and writable at runtime as a kill switch.",
+      items: [
+        { name: "read_config", desc: "Optional read-only config: board id and current power mode. GET only." },
+        { name: "power_write", desc: "PC mode profile. 0 off · 1 single-shot · 2 session." },
+        { name: "rgb_write", desc: "RGB LED command. 0 off · 1 single-shot · 2 session." },
+      ],
+      kill: { name: "echo 0", desc: "Stops every write immediately — no module reload needed." },
+    },
     diagram: {
       caption: "Telemetry flows one way — from the sensors to the screen.",
       boundary: "READ-ONLY BOUNDARY",

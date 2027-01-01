@@ -24,7 +24,7 @@ exposed through the Linux hwmon interface for CASPER EXCALIBUR G870 laptops.
 Strictly read-only; never requires root.
 
 %package dkms
-Summary:        excalibur-wmi read-only hwmon driver sources (DKMS)
+Summary:        excalibur-wmi hwmon driver sources (read-only by default, DKMS)
 Requires:       dkms
 Requires:       %{name} = %{version}-%{release}
 %description dkms
