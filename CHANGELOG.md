@@ -13,9 +13,12 @@
   writes reported) and a **Lighting** page (validated RGB command builder that
   never claims LED state because read-back is unverified). The full failure
   matrix and rollback procedures are in `docs/safe-write-design.md`.
+- **Write-test preparation.** Vendor/DSDT protocol audit
+  (`docs/vendor-protocol-audit.md`) and a manual single-shot live-test runbook
+  for the user at the machine (`docs/write-test-runbook.md`) with failure and
+  hang protocols.
 - **Driver protocol validation tests and offscreen page renders** for the new
   pages and gates.
-
 - **Expanded test suite.** New CTest targets `hwmon-readonly` (HwmonClient
   against a synthetic hwmon tree), `telemetry-and-diagnostics` (TelemetryModel
   history/emission plus Diagnostics JSON shape, privacy and export) and
@@ -32,6 +35,11 @@
 
 ### Fixed
 
+- **Lighting brightness range.** The DSDT `SET 0x0100` branch maps the
+  brightness nibble only for 0, 1 and 2; nibble 3–15 leaves `LKBL` unwritten.
+  The Lighting page, `Lighting::isValid` and the driver whitelist now accept
+  only the three verified levels (0–2), matching the vendor application.
+  Labels updated in all GUI languages.
 - **History chart reached 59 samples.** TelemetryModel computed "history still
   filling" after appending, so the tick that filled the 60-sample window was not
   emitted until a value changed. It is now computed before the append, so the

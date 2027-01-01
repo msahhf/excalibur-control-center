@@ -59,7 +59,9 @@
  *
  *   rgb_commit store: "zone mode brightness r g b" -> tek LED SET
  *   (a0=0xFB00, a1=0x0100, a2=zone, a3=LEDData32). Whitelist dogrulamasi
- *   WMI'dan ONCE yapilir. RGB geri okuma protokolu DOGRULANMAMISTIR; bu
+ *   WMI'dan ONCE yapilir (brightness 0..2: DSDT Switch yalniz bu üc degeri
+ *   isler; 3..15 LKBL'yi guncellemez). RGB geri okuma protokolu YOKTUR/WQAA
+ *   GET 0x0100 dali bu BIOS'ta yok; bu
  *   yuzden surucu LED durumu hakkinda iddia etmez ve LED class kaydi acmaz
  *   (suspend/resume'un kendiliginden yazma tetiklemesi riski yoktur).
  *   Geri donus: kapiyi arm edip "zone 0 ... " (effect Off) gonder veya
@@ -433,8 +435,14 @@ static int excalibur_set_rgb(struct excalibur_data *d, unsigned int zone,
 
 	lockdep_assert_held(&d->lock);
 
+	/*
+	 * DSDT (SET 0xFB00 / a1=0x0100): the brightness nibble goes through a
+	 * Switch with ONLY three cases (0->LKBL=2, 1->LKBL=0, 2->LKBL=1). Any
+	 * other nibble matches nothing and leaves LKBL unwritten (stale), so
+	 * only the vendor's verified 0..2 levels are accepted.
+	 */
 	if (!exc_zone_valid(zone) || !exc_mode_valid(mode) ||
-	    brightness > 15 || r > 255 || g > 255 || b > 255)
+	    brightness > 2 || r > 255 || g > 255 || b > 255)
 		return -EINVAL;
 
 	data = ((u32)(mode & 0xf) << 28) |
@@ -631,8 +639,14 @@ static ssize_t rgb_commit_store(struct device *dev, struct device_attribute *att
 	if (sscanf(buf, "%u %u %u %u %u %u", &zone, &mode, &brightness,
 		   &r, &g, &b) != 6)
 		return -EINVAL;
+	/*
+	 * DSDT (SET 0xFB00 / a1=0x0100): the brightness nibble goes through a
+	 * Switch with ONLY three cases (0->LKBL=2, 1->LKBL=0, 2->LKBL=1). Any
+	 * other nibble matches nothing and leaves LKBL unwritten (stale), so
+	 * only the vendor's verified 0..2 levels are accepted.
+	 */
 	if (!exc_zone_valid(zone) || !exc_mode_valid(mode) ||
-	    brightness > 15 || r > 255 || g > 255 || b > 255)
+	    brightness > 2 || r > 255 || g > 255 || b > 255)
 		return -EINVAL;
 
 	mutex_lock(&d->lock);
