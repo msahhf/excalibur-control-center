@@ -114,6 +114,9 @@ void applyApplicationPalette()
     p.setColor(QPalette::HighlightedText, isDark() ? kLightTextPrimary : QColor(Qt::white));
     p.setColor(QPalette::Disabled, QPalette::WindowText, textMuted());
     p.setColor(QPalette::Disabled, QPalette::Text, textMuted());
+    p.setColor(QPalette::Disabled, QPalette::ButtonText, textMuted());
+    p.setColor(QPalette::Disabled, QPalette::Button, surface());
+    p.setColor(QPalette::Disabled, QPalette::Base, surface());
     qApp->setPalette(p);
 }
 
