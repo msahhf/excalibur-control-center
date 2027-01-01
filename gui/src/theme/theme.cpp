@@ -40,10 +40,10 @@ const QColor kLightTextMuted = col("#646D7D");
 
 // Accent + semantics (accent is a distinct red-orange so it is never mistaken
 // for the critical/error color).
-const QColor kAccentDark = col("#FF4D3D");
+const QColor kAccentDark = col("#FF6000"); // EXCALIBUR orange (vendor LED page)
 // Light accent is also used for small text and focus rings; #C42D22 keeps
 // 5.61:1 on white / 5.10:1 on the page background (was 4.30 / 3.91).
-const QColor kAccentLight = col("#C42D22");
+const QColor kAccentLight = col("#B34700");
 const QColor kSuccessDark = col("#35C46B");
 // Light semantics are read as small text ("Connected", band labels) on cards
 // and page background: 5.08 / 4.62 (was 3.46 / 3.15, AA fail).

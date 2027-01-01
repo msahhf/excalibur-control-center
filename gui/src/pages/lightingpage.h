@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QVector>
 #include <QWidget>
 
 #include "app/appstate.h"
@@ -7,25 +8,20 @@
 #include "app/telemetrymodel.h"
 
 class ActionButton;
-class BrightnessBar;
-class ColorWheel;
-class DeckSchematic;
 class EmptyState;
-class LedChip;
-class LedSwitch;
-class LedTile;
 class QLabel;
 class QStackedWidget;
 
-// Lighting page — vendor-style LED control (Windows EXCALIBUR Control Center
-// layout): zone tabs (Zone A/B/C, Logo, Trunk) over a laptop deck schematic,
-// effect tiles, colour wheel, 3-level brightness slider and the four LED
-// profile tiles (Office / Gaming / Performance / Custom).
+// Lighting page — replica of the Windows EXCALIBUR Control Center LED page:
+// orange-accent "mechanical" dark panels, zone tabs (Zone A/B/C, Logo, Trunk)
+// over a laptop-deck map, right-hand control column (LED on/off, Select all /
+// Reload, effect tiles, colour wheel, brightness slider) and the four profile
+// tiles (Office / Gaming / Performance / Custom) along the bottom.
 //
-// Safety contract is unchanged: the page never writes by itself and never
-// claims the LED's current state (no verified read-back). Every control is
-// disabled until the driver reports an armed rgb gate; a command is only sent
-// by pressing Apply, and the single-shot gate then closes on the driver side.
+// Safety contract: the page never writes by itself and never claims the LED's
+// current state (no verified read-back). Every control is disabled until the
+// driver reports an armed rgb gate; a command is only sent by pressing Apply,
+// and the single-shot gate then closes on the driver side.
 class LightingPage : public QWidget
 {
     Q_OBJECT
@@ -43,8 +39,6 @@ signals:
     void rgbRequested(const Lighting::Command &command);
 
 private:
-    void buildPresets();
-    void applyResponsive();
     void selectZone(Lighting::Zone zone);
     void setEffect(Lighting::Effect effect);
     void setBrightnessLevel(int level);
@@ -78,35 +72,31 @@ private:
     QWidget *m_brightRow = nullptr;
     QWidget *m_colorArea = nullptr;
 
-    QVector<LedChip *> m_zoneChips;
-    QVector<LedTile *> m_effectTiles;
-    QVector<LedTile *> m_profileTiles;
-    LedSwitch *m_selectAllSwitch = nullptr;
-    LedSwitch *m_onOff = nullptr;
-    ColorWheel *m_wheel = nullptr;
-    DeckSchematic *m_deck = nullptr;
-    BrightnessBar *m_brightness = nullptr;
+    QVector<QWidget *> m_zoneChips;
+    QVector<QWidget *> m_effectTiles;
+    QVector<QWidget *> m_profileTiles;
+    QWidget *m_selectAllSwitch = nullptr;
+    QWidget *m_onOffSwitch = nullptr;
+    QWidget *m_wheel = nullptr;
+    QWidget *m_deck = nullptr;
+    QWidget *m_brightness = nullptr;
     ActionButton *m_apply = nullptr;
+    ActionButton *m_resetDefaults = nullptr;
 
     QStackedWidget *m_stack = nullptr;
     QWidget *m_content = nullptr;
     EmptyState *m_empty = nullptr;
 
-    Lighting::Command m_cmd; // command builder state (never read back from HW)
+    Lighting::Command m_cmd;
     Lighting::Command m_cmdBeforeOff;
     Lighting::Zone m_lastZone = Lighting::Zone::ZoneA;
     bool m_ledOn = true;
     bool m_selectAll = false;
     bool m_connected = false;
-    bool m_appliedOnce = false;
-    int m_profile = 3; // 0 Office, 1 Gaming, 2 Performance, 3 Custom
+    int m_profile = 3;
     int m_gateState = 0;
     int m_lastGate = 0;
-    bool m_compact = false;
     bool m_kbdBacklightValid = false;
     int m_kbdBacklight = 0;
     bool m_writable = false;
-
-protected:
-    void resizeEvent(QResizeEvent *event) override;
 };
