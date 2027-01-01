@@ -1,6 +1,6 @@
 pkgbase = excalibur-control-center
 	pkgdesc = EXCALIBUR Control Center: telemetry GUI and excalibur-wmi hwmon driver (read-only by default; opt-in writes)
-	pkgver = 0.5.8
+	pkgver = 0.6.0
 	pkgrel = 1
 	arch = x86_64
 	license = GPL-2.0-only
@@ -12,7 +12,7 @@ pkgbase = excalibur-control-center
 	depends = dkms
 	options = !lto
 	options = !debug
-	source = https://github.com/msahhf/excalibur-control-center/archive/refs/tags/v0.5.8.tar.gz
-	sha256sums = 61742bb71538df3f5e267eb355c8692b97865b827af27ba5020f609c5e8cfcd1
+	source = https://github.com/msahhf/excalibur-control-center/archive/refs/tags/v0.6.0.tar.gz
+	sha256sums = TO_BE_SET_AFTER_TAG
 
 pkgname = excalibur-control-center

@@ -13,9 +13,11 @@ project can perform: the EC power profile (`SET 0x0300`) and an RGB LED command
 
 ## Principles
 
-1. **Off by default.** Every optional read or write is gated by a module
-   parameter whose default is `0`. Loading the module with no parameters
-   produces only the read-only `GET 0x0200` telemetry path.
+1. **Gates with explicit defaults (user decision 2027-01-01).** Optional
+   reads (`read_config`) default to `0`; the power-profile write
+   (`power_write`) defaults to `0` (opt-in); the RGB write (`rgb_write`)
+   defaults to `2` (session — RGB lighting works out of the box, still behind
+   validation and the runtime kill switch).
 2. **Probe performs no writes.** `excalibur_probe()` never calls a SET; optional
    reads require `read_config >= 1` and are GET-only.
 3. **Three gates, independent and runtime-writable (kill switch):**
@@ -24,7 +26,7 @@ project can perform: the EC power profile (`SET 0x0300`) and an RGB LED command
    |---|---|---|
    | `read_config` | `device/board_id`, `device/power_mode` read | `0` off (default), `1` once at load, `2` periodic (30 s cache). `echo 0` stops new WMI reads immediately; cached values stay readable. |
    | `power_write` | `device/power_mode` write | `0` off (default), `1` **single-shot**, `2` session. `echo 0` is the kill switch. |
-   | `rgb_write` | `device/rgb_commit` write | `0` off (default), `1` **single-shot**, `2` session. `echo 0` is the kill switch. |
+   | `rgb_write` | `device/rgb_commit` write | `0` off, `1` **single-shot**, `2` session (**default**). `echo 0` is the kill switch. |
 
    Paths: `/sys/module/excalibur_wmi/parameters/<name>`.
 
@@ -63,7 +65,7 @@ sudo modprobe excalibur_wmi read_config=2
 sudo modprobe -r excalibur_wmi
 sudo modprobe excalibur_wmi read_config=2 power_write=1
 
-# 3) Or arm ONE RGB command (single-shot)
+# 3) RGB is enabled by default (session). Optional single-shot:
 sudo modprobe -r excalibur_wmi
 sudo modprobe excalibur_wmi rgb_write=1
 

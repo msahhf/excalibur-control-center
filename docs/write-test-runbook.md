@@ -196,7 +196,8 @@ second writes without the user's explicit decision.
 
 ## 5. Release/version note
 
-The write paths are **not yet verified on real hardware**. Keep the single-tree
-version at `0.5.8` until these tests pass; if they pass, the release that ships
-them should be **v0.6.0** (new hardware-write capability, new driver ABI), not
-0.5.9. See `~/Belgeler/Agents/01-01-2027/excalibur-control-center/ek-C-yazma-hazirlik-ve-surum.md`.
+The first single-shot live run (2027-01-01) passed for `SET 0x0300` (0→2→0,
+verified read-back) and `SET 0xFB00/0x0100` (zone 6 Static level 1 green + Off
+frame). The release that ships this is **v0.6.0**. Note: `rgb_write` now
+defaults to `2` (session, enabled); `power_write` still defaults to `0` and is
+the only gate that needs explicit arming.

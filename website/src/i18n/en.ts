@@ -43,7 +43,7 @@ export const en = {
       "60-second history",
       "Diagnostics export",
       "No root required",
-      "Opt-in writes, off by default",
+      "RGB lighting, kill switch included",
     ],
     shotTitle: "Dashboard",
     shotAlt:
@@ -90,19 +90,19 @@ export const en = {
   readonly: {
     heading: "Read, don't control.",
     lead:
-      "Telemetry is read-only by default. Power profile and lighting commands exist only as opt-in driver gates that are off unless an administrator arms them — and fan speed is never controlled.",
+      "Telemetry stays read-only. RGB lighting works out of the box behind a runtime kill switch; the power profile is opt-in and stays off until an administrator arms it — and fan speed is never controlled.",
     messages: [
       {
-        title: "Read-only by default",
-        body: "Every telemetry value comes from a read-only source. Nothing is written back unless a write gate is explicitly armed.",
+        title: "Read-only telemetry",
+        body: "Every telemetry value comes from a read-only source. Lighting commands are validated and can be stopped with a runtime kill switch.",
       },
       {
         title: "One telemetry source",
         body: "The interface reads a single read-only hwmon/sysfs device exposed by the driver.",
       },
       {
-        title: "Gated, not automatic",
-        body: "PC mode and RGB stay disabled until an administrator opens a driver gate; single-shot arming and a kill switch limit every write.",
+        title: "Gated and reversible",
+        body: "Power mode is off until an administrator arms it; RGB accepts only verified zones, effects and three brightness levels.",
       },
     ],
     gates: {
@@ -110,8 +110,8 @@ export const en = {
       lead: "Three independent driver parameters — each 0 (off) by default and writable at runtime as a kill switch.",
       items: [
         { name: "read_config", desc: "Optional read-only config: board id and current power mode. GET only." },
-        { name: "power_write", desc: "PC mode profile. 0 off · 1 single-shot · 2 session." },
-        { name: "rgb_write", desc: "RGB LED command. 0 off · 1 single-shot · 2 session." },
+        { name: "power_write", desc: "PC mode profile. 0 off (default) · 1 single-shot · 2 session." },
+        { name: "rgb_write", desc: "RGB LED command. 2 session (default) · 1 single-shot · 0 off." },
       ],
       kill: { name: "echo 0", desc: "Stops every write immediately — no module reload needed." },
     },

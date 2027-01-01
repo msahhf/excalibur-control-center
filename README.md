@@ -36,10 +36,10 @@ through **DKMS**, so it is rebuilt automatically for each installed kernel.
 | Background    | System tray, hide/show, single-instance runtime                     |
 | Driver        | Integrated read-only `excalibur-wmi` DKMS module                    |
 
-The default build is strictly read-only telemetry. Two hardware commands (the EC
-power profile and RGB LED) exist only as **opt-in, off-by-default** paths behind
-explicit driver write gates; see [Optional opt-in writes](#optional-opt-in-writes)
-and [`docs/safe-write-design.md`](docs/safe-write-design.md).
+Telemetry is read-only. RGB lighting is available by default behind a runtime
+kill switch; the EC power profile is opt-in (off by default). Both write paths
+validate input, use a driver gate and are documented in
+[`docs/safe-write-design.md`](docs/safe-write-design.md).
 
 ## Screenshots
 
@@ -231,13 +231,15 @@ runtime kill-switchable (`echo 0` stops writes immediately):
 
 | Gate | Attribute | Command |
 |---|---|---|
-| `power_write` | `device/power_mode` (`0`/`1`/`2`) | `SET 0x0300` — EC power profile |
-| `rgb_write` | `device/rgb_commit` (`zone mode brightness r g b`) | `SET 0xFB00/0x0100` — RGB LED |
+| `power_write` | `device/power_mode` (`0`/`1`/`2`) | `SET 0x0300` — EC power profile (default **0 = off**) |
+| `rgb_write` | `device/rgb_commit` (`zone mode brightness r g b`) | `SET 0xFB00/0x0100` — RGB LED (default **2 = enabled**) |
 
-Gate values: `0` = off (default), `1` = single-shot (one valid request, then
-the gate closes automatically), `2` = session. Optional read-only configuration
-(`GET 0x0205` board id, `GET 0x0300` power mode) is gated separately by
-`read_config` (default `0`).
+Gate values: `0` = off, `1` = single-shot (one valid request, then the gate
+closes automatically), `2` = session (stays open until `echo 0`). RGB lighting
+is enabled by default; `echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write`
+is the immediate kill switch. Optional read-only configuration (`GET 0x0205`
+board id, `GET 0x0300` power mode) is gated separately by `read_config`
+(default `0`).
 
 ```sh
 # read-only config (GET only)
@@ -247,7 +249,7 @@ sudo modprobe excalibur_wmi read_config=2
 sudo modprobe -r excalibur_wmi
 sudo modprobe excalibur_wmi read_config=2 power_write=1
 
-# arm ONE RGB command (single-shot)
+# RGB is enabled by default (session); to make it single-shot instead:
 sudo modprobe -r excalibur_wmi
 sudo modprobe excalibur_wmi rgb_write=1
 
@@ -256,17 +258,19 @@ echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
 echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
 ```
 
-The GUI (PC mode and Lighting pages) stays disabled and read-only until the
-driver reports an armed gate. These write paths are implemented and tested
-against synthetic/mock inputs only; **no real hardware write has been verified
-yet**. Failure scenarios, rollback commands and the full contract are in
+The PC mode page stays disabled until the driver reports an armed power gate;
+the Lighting page is usable by default and shows the RGB kill switch state.
+The first live hardware run verified `SET 0x0300` (0→2→0, read-back) and
+`SET 0xFB00/0x0100` (zone 6 Static green + Off frame). Failure scenarios,
+rollback commands and the full contract are in
 [`docs/safe-write-design.md`](docs/safe-write-design.md).
 
 ## Known limitations
 
-- **Read-only by default.** Fan control is not supported by this firmware (the
-  `SET 0x0205` branch is empty on the verified DSDT). Power profile and RGB are
-  optional, opt-in, off by default, and not yet verified on real hardware.
+- **Read-only telemetry; RGB on by default; power profile opt-in.** Fan
+  control is not supported by this firmware (the `SET 0x0205` branch is empty
+  on the verified DSDT). RGB lighting has a runtime kill switch; the power
+  profile gate defaults to off.
 - **Hardware.** Telemetry is specific to the CASPER EXCALIBUR G870 (NLXB 001)
   WMI interface; other machines show `Telemetry Unavailable`.
 - **Kernel API.** The driver requires the 7.2.x WMI API; older/other kernels do
@@ -300,7 +304,7 @@ versions, the hwmon device path and the recent temperature/fan history.
 ## Status
 
 ```
-Current release : v0.5.8
+Current release : v0.6.0
 Stage           : Public release / active development
 Platform        : Linux
 Primary target  : CachyOS / Arch Linux

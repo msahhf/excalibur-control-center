@@ -41,7 +41,7 @@ export const tr: Dict = {
       "60 saniyelik geçmiş",
       "Tanılama dışa aktarımı",
       "Root gerekmez",
-      "Açık seçimli yazma, varsayılan kapalı",
+      "RGB aydınlatma, kill switch dahil",
     ],
     shotTitle: "Gösterge Paneli",
     shotAlt: "Uygulamanın gösterge paneli: CPU ve GPU sıcaklıkları, 60 saniyelik geçmiş ve fan devri",
@@ -87,19 +87,19 @@ export const tr: Dict = {
   readonly: {
     heading: "Oku, kontrol etme.",
     lead:
-      "Telemetri varsayılan olarak salt okunurdur. Güç profili ve aydınlatma komutları yalnızca bir yöneticinin açtığı, varsayılan kapalı sürücü kapılarıyla çalışır — fan hızı ise hiç kontrol edilmez.",
+      "Telemetri salt okunur kalır. RGB aydınlatma çalışma anındaki kill switch ile kutudan çıkar çıkmaz çalışır; güç profili açık seçimlidir ve bir yönetici açana kadar kapalıdır — fan hızı ise hiç kontrol edilmez.",
     messages: [
       {
-        title: "Varsayılan salt okunur",
-        body: "Her telemetri değeri salt okunur bir kaynaktan gelir. Bir yazma kapısı açıkça etkinleştirilmedikçe donanıma hiçbir şey yazılmaz.",
+        title: "Salt okunur telemetri",
+        body: "Her telemetri değeri salt okunur bir kaynaktan gelir. Aydınlatma komutları doğrulanır ve çalışma anındaki kill switch ile durdurulabilir.",
       },
       {
         title: "Tek telemetri kaynağı",
         body: "Arayüz, sürücünün sunduğu tek bir salt okunur hwmon/sysfs aygıtını okur.",
       },
       {
-        title: "Kapılı, otomatik değil",
-        body: "PC modu ve RGB, bir yönetici sürücü kapısını açana kadar devre dışıdır; tek atış modu ve kill switch her yazmayı sınırlar.",
+        title: "Kapılı ve geri alınabilir",
+        body: "Güç modu bir yönetici açana kadar kapalıdır; RGB yalnızca doğrulanmış bölge, efekt ve üç parlaklık düzeyini kabul eder.",
       },
     ],
     gates: {
@@ -107,8 +107,8 @@ export const tr: Dict = {
       lead: "Üç bağımsız sürücü parametresi — hepsi varsayılan 0 (kapalı) ve çalışma anında kill switch olarak yazılabilir.",
       items: [
         { name: "read_config", desc: "Açık seçimli salt okunur yapılandırma: kart kimliği ve güncel güç modu. Yalnızca GET." },
-        { name: "power_write", desc: "PC modu profili. 0 kapalı · 1 tek atış · 2 oturum." },
-        { name: "rgb_write", desc: "RGB LED komutu. 0 kapalı · 1 tek atış · 2 oturum." },
+        { name: "power_write", desc: "PC modu profili. 0 kapalı (varsayılan) · 1 tek atış · 2 oturum." },
+        { name: "rgb_write", desc: "RGB LED komutu. 2 oturum (varsayılan) · 1 tek atış · 0 kapalı." },
       ],
       kill: { name: "echo 0", desc: "Tüm yazmaları hemen durdurur — modülü yeniden yüklemek gerekmez." },
     },
