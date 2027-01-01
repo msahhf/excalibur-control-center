@@ -36,14 +36,19 @@ enum class Effect {
 struct Command {
     Zone zone = Zone::All;
     Effect effect = Effect::Static;
-    int brightness = 8; // 0..15
+    int brightness = 1; // 0..2 (vendor levels: 5% / 50% / 100%)
     int red = 255;      // 0..255
     int green = 0;
     int blue = 0;
 };
 
+// The firmware's SET 0x0100 branch (this machine's DSDT, see
+// docs/vendor-protocol-audit.md) maps the brightness nibble through a Switch
+// with only three cases (0 -> LKBL=2, 1 -> LKBL=0, 2 -> LKBL=1). Any other
+// nibble matches no case and leaves LKBL unwritten, so the driver and GUI
+// intentionally accept only the three verified levels the vendor app sends.
 constexpr int kBrightnessMin = 0;
-constexpr int kBrightnessMax = 15;
+constexpr int kBrightnessMax = 2;
 constexpr int kColorMin = 0;
 constexpr int kColorMax = 255;
 

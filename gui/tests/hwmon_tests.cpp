@@ -247,7 +247,7 @@ int main()
         Lighting::Command cmd;
         cmd.zone = Lighting::Zone::ZoneA;
         cmd.effect = Lighting::Effect::Static;
-        cmd.brightness = 8;
+        cmd.brightness = 2;
         cmd.red = 255;
         cmd.green = 0;
         cmd.blue = 128;
@@ -272,7 +272,7 @@ int main()
         bad.effect = static_cast<Lighting::Effect>(2);
         CHECK(client.writeRgb(bad) == ExcWriteResult::Invalid);
         bad = cmd;
-        bad.brightness = 16;
+        bad.brightness = 3;
         CHECK(client.writeRgb(bad) == ExcWriteResult::Invalid);
         bad = cmd;
         bad.red = 256;
@@ -298,7 +298,7 @@ int main()
         CHECK(client.writeRgb(cmd) == ExcWriteResult::Ok);
         QFile rgbFile(devDir + QStringLiteral("/rgb_commit"));
         CHECK(rgbFile.open(QIODevice::ReadOnly));
-        CHECK_STR(QString::fromUtf8(rgbFile.readAll()), "5 1 8 255 0 128\n");
+        CHECK_STR(QString::fromUtf8(rgbFile.readAll()), "5 1 2 255 0 128\n");
         rgbFile.close();
 
         // Simulated kill switch / single-shot consumption: the driver resets

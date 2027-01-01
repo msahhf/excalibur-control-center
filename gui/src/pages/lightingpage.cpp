@@ -94,9 +94,9 @@ LightingPage::LightingPage(QWidget *parent)
         grid->addWidget(PageUtils::label(tr("EFFECT")), r, 2);
         grid->addWidget(m_effect, r++, 3);
 
-        m_brightness = makeSpin(Lighting::kBrightnessMin, Lighting::kBrightnessMax, 8, panel);
-        m_brightness->setAccessibleName(tr("Brightness (0-15)"));
-        grid->addWidget(PageUtils::label(tr("BRIGHTNESS (0-15)")), r, 0);
+        m_brightness = makeSpin(Lighting::kBrightnessMin, Lighting::kBrightnessMax, 1, panel);
+        m_brightness->setAccessibleName(tr("Brightness level (0-2)"));
+        grid->addWidget(PageUtils::label(tr("BRIGHTNESS LEVEL (0-2)")), r, 0);
         grid->addWidget(m_brightness, r++, 1);
 
         m_red = makeSpin(Lighting::kColorMin, Lighting::kColorMax, 255, panel);

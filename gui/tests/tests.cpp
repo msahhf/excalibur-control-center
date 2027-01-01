@@ -356,31 +356,35 @@ int main()
     {
         Lighting::Command c;
         CHECK(Lighting::isValid(c));
-        CHECK_STR(Lighting::toSysfsLine(c), "0 1 8 255 0 0\n");
+        CHECK_STR(Lighting::toSysfsLine(c), "0 1 1 255 0 0\n");
 
         c.zone = Lighting::Zone::ZoneA;
         c.effect = Lighting::Effect::ColorfulCycle;
-        c.brightness = 15;
+        c.brightness = 2;
         c.red = 1;
         c.green = 2;
         c.blue = 255;
         CHECK(Lighting::isValid(c));
-        CHECK_STR(Lighting::toSysfsLine(c), "5 6 15 1 2 255\n");
+        CHECK_STR(Lighting::toSysfsLine(c), "5 6 2 1 2 255\n");
 
         c.effect = Lighting::Effect::Off;
-        CHECK_STR(Lighting::toSysfsLine(c), "5 0 15 1 2 255\n");
+        CHECK_STR(Lighting::toSysfsLine(c), "5 0 2 1 2 255\n");
         c.zone = Lighting::Zone::Logo;
-        CHECK_STR(Lighting::toSysfsLine(c), "8 0 15 1 2 255\n");
+        CHECK_STR(Lighting::toSysfsLine(c), "8 0 2 1 2 255\n");
 
         // Boundaries are inclusive.
         c.brightness = Lighting::kBrightnessMin;
         CHECK(Lighting::isValid(c));
         c.brightness = Lighting::kBrightnessMax;
         CHECK(Lighting::isValid(c));
-        c.brightness = Lighting::kBrightnessMax + 1;
+        // Only the three vendor/DSDT levels 0..2 are accepted; nibble 3+ would
+        // leave LKBL unwritten in the firmware Switch and is rejected here too.
+        c.brightness = 3;
         CHECK(!Lighting::isValid(c));
         CHECK(Lighting::toSysfsLine(c).isEmpty());
-        c.brightness = 8;
+        c.brightness = 15;
+        CHECK(!Lighting::isValid(c));
+        c.brightness = 1;
 
         c.red = Lighting::kColorMax + 1;
         CHECK(!Lighting::isValid(c));

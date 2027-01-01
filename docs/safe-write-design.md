@@ -88,8 +88,13 @@ attribute keeps its write permission from load time) or reload the module.
 
 `rgb_commit` whitelist: zone ∈ `{0 All, 3 Zone C, 4 Zone B, 5 Zone A,
 6 Keyboard, 7 Trunk, 8 Logo}`; mode ∈ `{0 Off, 1 Static, 3 Breathing,
-6 Colorful cycle, 7 Ambilight}`; brightness `0..15`; RGB `0..255`. Anything else
+6 Colorful cycle, 7 Ambilight}`; brightness `0..2`; RGB `0..255`. Anything else
 is rejected with `-EINVAL` before the gate is consumed.
+
+Why brightness is 0..2: this machine's DSDT `SET 0x0100` branch maps the
+brightness nibble through a `Switch` with only three cases (0→LKBL=2, 1→LKBL=0,
+2→LKBL=1); any nibble 3..15 leaves `LKBL` unwritten (stale). The vendor app also
+only sends 0/1/2. See `docs/vendor-protocol-audit.md`.
 
 ## Per-command failure scenarios and rollback
 
@@ -122,7 +127,12 @@ set the profile again. No automatic rollback write is issued by this driver.
 What it sends: `a0=0xFB00`, `a1=0x0100`, `a2=zone`, `a3=LEDData32`
 (`mode<<28 | brightness<<24 | R<<16 | G<<8 | B`), followed by the same WMI data
 block query the vendor tool performs. The protocol comes from the decompiled
-vendor application; there is **no verified LED read-back** command.
+vendor application and the DSDT: the branch writes EC registers
+(LKBA/LKBB/LKBG/LKBR/LKBL/LKBM) and then performs two `LKCC`/`LKBS` handshakes,
+each waiting in `While (ECRD(LKBE) != One) { Sleep(1) }`. LKBA 4-bit zone,
+LKBG green, LKBR red, LKBB blue, LKBL brightness level, LKBM mode. There is
+**no LED read-back** command in this BIOS (`GET 0x0100` has no branch; the
+vendor's `get_led()` is dead code).
 
 | Scenario | Driver response | State / rollback |
 |---|---|---|
@@ -130,7 +140,8 @@ vendor application; there is **no verified LED read-back** command.
 | Parse error / zone / effect / brightness / colour outside whitelist | `-EINVAL`, gate **not** consumed, no WMI call | Nothing sent. |
 | Single-shot gate consumed by this request | Gate becomes `0` before the call | Second command returns `-EPERM`; re-arm explicitly. |
 | `wmidev_set_block` fails | Error returned; log line; gate consumed | LED state unknown/unchanged; re-arm to send Off or restore. |
-| `query_block` fails after SET | Error returned; state unknown | Command may have applied. Re-arm and send effect **Off** (`mode 0`) or restore from Windows/power-cycle. |
+| `query_block` fails after SET | Error returned; state unknown | Command may have applied. Re-arm and send effect **Off** (`mode 0, brightness 0`) or restore from Windows/power-cycle. |
+| `LKBE` handshake never completes | ACPI `WSAA` loops forever (`While (ECRD(LKBE) != One) { Sleep(1) }`); the sysfs write blocks in kernel with `d->lock` held. The runtime kill switch cannot interrupt an in-flight ACPI call. | Wait 10–30 s / check dmesg; if unresponsive, hard power cycle. First-test procedure and hang protocol: `docs/write-test-runbook.md`. |
 | Suspend / resume | No LED class device and no suspend hooks are registered, so the kernel cannot trigger an automatic LED write on resume | — |
 
 Rollback / restore: arm the gate and send the **Off** effect to all zones:
@@ -158,3 +169,5 @@ No automatic rollback write is issued.
 - Not verified: real hardware acceptance of `SET 0x0300` / `SET 0xFB00`, actual
   power/thermal effect, actual LED zone mapping/effects/brightness, suspend
   behaviour on the laptop.
+- Vendor/DSDT protocol audit: `docs/vendor-protocol-audit.md`.
+- Step-by-step first live test (user at machine): `docs/write-test-runbook.md`.

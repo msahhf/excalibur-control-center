@@ -181,7 +181,7 @@ int main(int argc, char **argv)
         Lighting::Command cmd;
         cmd.zone = Lighting::Zone::Keyboard;
         cmd.effect = Lighting::Effect::Breathing;
-        cmd.brightness = 4;
+        cmd.brightness = 2;
         cmd.red = 10;
         cmd.green = 20;
         cmd.blue = 30;
@@ -207,7 +207,7 @@ int main(int argc, char **argv)
         {
             QFile f(devDir + QStringLiteral("/rgb_commit"));
             CHECK(f.open(QIODevice::ReadOnly));
-            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("6 3 4 10 20 30\n"));
+            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("6 3 2 10 20 30\n"));
         }
 
         // The driver consumes a single-shot gate; simulate that and confirm the
@@ -220,7 +220,7 @@ int main(int argc, char **argv)
         {
             QFile f(devDir + QStringLiteral("/rgb_commit"));
             CHECK(f.open(QIODevice::ReadOnly));
-            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("6 3 4 10 20 30\n"));
+            CHECK(QString::fromUtf8(f.readAll()) == QStringLiteral("6 3 2 10 20 30\n"));
         }
     }
 

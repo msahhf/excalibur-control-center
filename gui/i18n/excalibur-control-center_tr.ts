@@ -836,7 +836,7 @@
 <context>
     <name>LightingPage</name>
     <message>
-        <location filename="../src/pages/lightingpage.cpp" line="+37"/>
+        <location filename="../src/pages/lightingpage.cpp" line="+38"/>
         <source>Lighting</source>
         <translation>Aydınlatma</translation>
     </message>
@@ -872,13 +872,13 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Brightness (0-15)</source>
-        <translation>Parlaklık (0-15)</translation>
+        <source>Brightness level (0-2)</source>
+        <translation>Parlaklık düzeyi (0-2)</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>BRIGHTNESS (0-15)</source>
-        <translation>PARLAKLIK (0-15)</translation>
+        <source>BRIGHTNESS LEVEL (0-2)</source>
+        <translation>PARLAKLIK DÜZEYİ (0-2)</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -916,7 +916,7 @@
         <translation>Yazmalar nasıl korunuyor</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Read-only by default. Writes only happen after an administrator arms the driver gate:
   single-shot (one command, then the gate closes):
     echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
@@ -931,7 +931,7 @@
     <message>
         <location line="+10"/>
         <source>The colour above is a preview of the command, not the LED&apos;s current state: this protocol has no verified read-back. A refused or failed command is reported and nothing is retried automatically. To return to the previous lighting, send the Off effect (with the gate armed) or restore it from the firmware/Windows side.</source>
-        <translation>Yukarıdaki renk komutun önizlemesidir, LED'in şu anki durumu değildir: bu protokolde doğrulanmış geri okuma yoktur. Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için (kapı açıkken) Kapalı efektini gönderin ya da firmware/Windows tarafından geri yükleyin.</translation>
+        <translation>Yukarıdaki renk komutun önizlemesidir, LED&apos;in şu anki durumu değildir: bu protokolde doğrulanmış geri okuma yoktur. Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için (kapı açıkken) Kapalı efektini gönderin ya da firmware/Windows tarafından geri yükleyin.</translation>
     </message>
     <message>
         <location line="+17"/>
@@ -944,7 +944,7 @@
         <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. Aydınlatma, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+73"/>
         <source>Write gate: unavailable.</source>
         <translation>Yazma kapısı: kullanılamıyor.</translation>
     </message>
@@ -1081,7 +1081,7 @@
 <context>
     <name>PcModePage</name>
     <message>
-        <location filename="../src/pages/pcmodepage.cpp" line="+20"/>
+        <location filename="../src/pages/pcmodepage.cpp" line="+21"/>
         <location line="+20"/>
         <location line="+7"/>
         <source>PC mode</source>
@@ -1090,7 +1090,7 @@
     <message>
         <location line="-25"/>
         <source>The power profile the firmware currently holds, and a gated control to change it.</source>
-        <translation>Firmware'in şu anda tuttuğu güç profili ve onu değiştiren kapılı kontrol.</translation>
+        <translation>Firmware&apos;in şu anda tuttuğu güç profili ve onu değiştiren kapılı kontrol.</translation>
     </message>
     <message>
         <location line="+28"/>
@@ -1113,7 +1113,7 @@
         <translation>Ofis</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+32"/>
         <source>Read-only by default. Writes only happen after an administrator arms the driver gate:
   single-shot (one change, then the gate closes):
     echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
@@ -1133,7 +1133,7 @@
     <message>
         <location line="+2"/>
         <source>The profile is stored in the embedded controller and sets the platform power and thermal limits the firmware reports (720 / 240 / 160 for high performance, gaming and office). The driver verifies the write by reading the mode back; a refused or mismatched write is reported as an error. It does not command the fan: on this hardware there is no fan-speed command to send.</source>
-        <translation>Profil gömülü denetleyicide saklanır ve firmware'in bildirdiği platform güç ve termal limitlerini ayarlar (yüksek performans, oyun ve ofis için 720 / 240 / 160). Sürücü yazmayı modu geri okuyarak doğrular; reddedilen veya uyuşmayan yazma hata olarak bildirilir. Fanı komuta etmez: bu donanımda gönderilecek bir fan hızı komutu yoktur.</translation>
+        <translation>Profil gömülü denetleyicide saklanır ve firmware&apos;in bildirdiği platform güç ve termal limitlerini ayarlar (yüksek performans, oyun ve ofis için 720 / 240 / 160). Sürücü yazmayı modu geri okuyarak doğrular; reddedilen veya uyuşmayan yazma hata olarak bildirilir. Fanı komuta etmez: bu donanımda gönderilecek bir fan hızı komutu yoktur.</translation>
     </message>
     <message>
         <location line="+11"/>
