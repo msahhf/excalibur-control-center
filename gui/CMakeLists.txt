@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(excalibur-control-center
-    VERSION 0.5.6
+    VERSION 0.5.8
     DESCRIPTION "EXCALIBUR G870 Control Center (Qt6 Widgets)"
     LANGUAGES CXX)
 
@@ -13,7 +13,9 @@ set(CMAKE_AUTORCC ON)
 
 include(GNUInstallDirs)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+# LinguistTools provides lupdate/lrelease and the qt_add_translations function
+# (new build dependency, tracked by the plan's A1 step).
+find_package(Qt6 REQUIRED COMPONENTS Widgets Gui LinguistTools)
 
 # Dev-only CLI hooks (--once, --screenshot, --shot-delay, --page, --size).
 # OFF by default so a normal build ships no dev hooks. Developers and automated
@@ -43,6 +45,7 @@ add_executable(excalibur-control-center
     src/app/usersettings.cpp
     src/app/usersettings.h
     src/util/units.h
+    src/util/sensorrange.h
     src/app/version.h
     src/app/identity.h
     src/components/animatednumber.cpp
@@ -89,6 +92,24 @@ target_include_directories(excalibur-control-center PRIVATE src)
 
 target_link_libraries(excalibur-control-center PRIVATE Qt6::Widgets)
 
+# --- Translations (i18n) -----------------------------------------------------
+# .ts sources are committed (gui/i18n/); lrelease compiles them to .qm and
+# qt_add_translations embeds the .qm into the binary under :/i18n (the default
+# RESOURCE_PREFIX), so no packaging path or install rule has to change.
+#   cmake --build <build> --target update_translations   # refresh .ts from source
+#   cmake --build <build> --target release_translations   # compile .qm only
+# Only the Turkish catalog is produced; English is the source language (A5).
+# The committed .ts declares language="tr_TR"; lupdate preserves that attribute
+# across refreshes (do not pass -target-language, it makes lupdate warn).
+#
+# Portability: the leading positional argument is the target whose sources are
+# scanned. Qt 6.4-6.6 only understand this positional form (they infer the
+# sources from it); the SOURCE_TARGETS keyword used here previously was added in
+# Qt 6.7, where the call below still works via automatic source collection.
+# Both lines of Qt end up embedding the compiled .qm under :/i18n.
+qt_add_translations(excalibur-control-center
+    TS_FILES i18n/excalibur-control-center_tr.ts)
+
 target_compile_options(excalibur-control-center PRIVATE -Wall -Wextra)
 
 # Single source of truth for the product version (project VERSION above).
@@ -106,10 +127,15 @@ if(EXCALIBUR_BUILD_TESTS)
     add_executable(excalibur-tests
         tests/tests.cpp
         src/util/units.h
+        src/util/sensorrange.h
+        src/app/appstate.cpp
+        src/app/appstate.h
         src/app/usersettings.cpp
-        src/app/usersettings.h)
+        src/app/usersettings.h
+        src/theme/theme.cpp
+        src/theme/theme.h)
     target_include_directories(excalibur-tests PRIVATE src)
-    target_link_libraries(excalibur-tests PRIVATE Qt6::Core)
+    target_link_libraries(excalibur-tests PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
     add_test(NAME units-and-settings COMMAND excalibur-tests)
 endif()
 

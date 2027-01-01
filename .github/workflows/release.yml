@@ -3,8 +3,8 @@ name: Release
 # Tag-driven release. Builds the Arch package from the public release source,
 # builds+tests the GUI-only AppImage (Debian 12), builds+tests the Debian 13 and
 # Ubuntu 24.04 .deb packages, computes SHA256SUMS (package + source archive +
-# AppImage + both .deb sets), uploads build artifacts, and publishes a GitHub
-# Release for the tag with everything attached.
+# AppImage + both .deb sets + installer script), uploads build artifacts, and
+# publishes a GitHub Release for the tag with everything attached.
 #
 # The release job needs every required build/test job, so a failed package can
 # never produce a release with missing or stale artifacts.
@@ -72,7 +72,7 @@ jobs:
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends \
             git ca-certificates build-essential dpkg-dev debhelper fakeroot \
-            cmake ninja-build qt6-base-dev
+            cmake ninja-build qt6-base-dev qt6-tools-dev qt6-l10n-tools
 
       - uses: actions/checkout@v4
 
@@ -135,7 +135,7 @@ jobs:
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends \
             git ca-certificates build-essential dpkg-dev debhelper fakeroot \
-            cmake ninja-build qt6-base-dev
+            cmake ninja-build qt6-base-dev qt6-tools-dev qt6-l10n-tools
 
       - uses: actions/checkout@v4
 
@@ -187,7 +187,7 @@ jobs:
       - name: Install build dependencies
         run: |
           pacman -Syu --noconfirm --needed \
-            cmake ninja gcc qt6-base dkms desktop-file-utils appstream \
+            cmake ninja gcc qt6-base qt6-tools dkms desktop-file-utils appstream \
             pacman-contrib git tar gzip zstd libarchive curl
 
       - uses: actions/checkout@v4
@@ -295,15 +295,23 @@ jobs:
           # The source archive MUST NOT contain the packaging recipe: otherwise the
           # PKGBUILD checksum would be self-referential (the archive would contain
           # the file that stores its own hash). .gitattributes export-ignore keeps
-          # packaging/ and .github/ out. Write the listing to a file first to avoid
-          # SIGPIPE-ing tar under pipefail.
+          # packaging/ and .github/ out, and it also keeps the prebuilt kernel
+          # module (analysis/phase3/excalibur-wmi.ko) out. Write the listing to a
+          # file first to avoid SIGPIPE-ing tar under pipefail.
           tar -tzf "excalibur-control-center-$VERSION.tar.gz" > /tmp/archive-list.txt
-          if grep -qE '/packaging/arch/PKGBUILD$|/\.github/workflows/' /tmp/archive-list.txt; then
-            echo "::error::source archive contains packaging/.github content (self-referential checksum)"
+          # NOTE: the .ko branch uses (^|/)[^/]*\.ko$ rather than the tempting
+          # (^|/)\.ko$ — the latter only matches a basename of literally ".ko" and
+          # would miss e.g. analysis/phase3/excalibur-wmi.ko entirely.
+          if grep -qE '/packaging/arch/PKGBUILD$|/\.github/workflows/|(^|/)[^/]*\.ko$' /tmp/archive-list.txt; then
+            echo "::error::source archive contains packaging/.github content or a prebuilt .ko (self-referential checksum or redistributed build artifact)"
             exit 1
           fi
+          # Ship the one-command installer as a release asset (flat basename so
+          # `sha256sum -c SHA256SUMS` finds it next to the other downloads).
+          cp scripts/install.sh install.sh
           {
             echo "# EXCALIBUR Control Center v$VERSION release checksums"
+            ( cd "$GITHUB_WORKSPACE" && sha256sum install.sh )
             ( cd "$GITHUB_WORKSPACE" && sha256sum "excalibur-control-center-$VERSION.tar.gz" )
             ( cd packaging/arch && sha256sum excalibur-control-center-[0-9]*.pkg.tar.zst )
             ( cd "$GITHUB_WORKSPACE/appimage-dist" && sha256sum ./*.AppImage )
@@ -323,6 +331,7 @@ jobs:
             deb-debian13/*.deb
             deb-ubuntu2404/*.deb
             packaging/arch/SHA256SUMS
+            install.sh
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -338,6 +347,7 @@ jobs:
             deb-debian13/*.deb
             deb-ubuntu2404/*.deb
             packaging/arch/SHA256SUMS
+            install.sh
           fail_on_unmatched_files: true
           draft: false
           prerelease: false

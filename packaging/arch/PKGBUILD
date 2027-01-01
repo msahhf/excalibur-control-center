@@ -20,7 +20,7 @@
 # PACKAGE_VERSION; the prepare() step fails the build on any drift.
 
 pkgname=excalibur-control-center
-pkgver=0.5.6
+pkgver=0.5.8
 pkgrel=1
 pkgdesc="EXCALIBUR Control Center: read-only telemetry GUI and excalibur-wmi hwmon driver (DKMS)"
 arch=('x86_64')
@@ -43,13 +43,13 @@ if [[ -n ${EXCALIBUR_RELEASE_QT_MIN:-} ]]; then
 else
   depends=('qt6-base' 'dkms')
 fi
-makedepends=('cmake' 'ninja' 'gcc')
+makedepends=('cmake' 'ninja' 'gcc' 'qt6-tools')
 # Disable LTO for a bit-reproducible GUI payload (system-wide LTO is
 # non-deterministic here) and disable the auto-generated -debug subpackage so the
 # package is a single, consistent artifact everywhere. No install hooks.
 options=('!lto' '!debug')
 source=("https://github.com/msahhf/excalibur-control-center/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('d9f302c05313e94f2e80875c664209951af1903a607b9bdefa63defd87e9e92b')
+sha256sums=('61742bb71538df3f5e267eb355c8692b97865b827af27ba5020f609c5e8cfcd1')
 
 prepare() {
   # GUI version must match pkgver (single source: CMake project VERSION).

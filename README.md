@@ -76,13 +76,57 @@ exposes read-only hwmon telemetry.
 | Distribution | Package | Driver (DKMS) |
 | ------------ | ------- | ------------- |
 | Arch Linux / CachyOS | `excalibur-control-center-<ver>-1-x86_64.pkg.tar.zst` | included in the same package |
-| Debian 13 (trixie) | `excalibur-control-center_<ver>_amd64.deb` + `excalibur-control-center-dkms_<ver>_all.deb` | separate DKMS package |
-| Ubuntu 24.04 LTS (noble) | `excalibur-control-center_<ver>_amd64.deb` + `excalibur-control-center-dkms_<ver>_all.deb` | separate DKMS package |
+| Debian 13 (trixie) | `excalibur-control-center_<ver>-1.deb13_amd64.deb` + `excalibur-control-center-dkms_<ver>-1.deb13_all.deb` | separate DKMS package |
+| Ubuntu 24.04 LTS (noble) | `excalibur-control-center_<ver>-1.ubuntu24.04_amd64.deb` + `excalibur-control-center-dkms_<ver>-1.ubuntu24.04_all.deb` | separate DKMS package |
 | Any glibc >= 2.35 desktop | `EXCALIBUR_Control_Center-x86_64.AppImage` | **not included** (GUI only) |
+| Any distribution (source) | `excalibur-control-center-<ver>.tar.gz` | application + driver source — build required |
 
 The Debian 13 and Ubuntu 24.04 `.deb` packages are built against each
 distribution's own Qt version (Debian 13: Qt 6.8; Ubuntu 24.04: Qt 6.4) and are
 **not interchangeable** — always use the package built for your distribution.
+
+### One-command install
+
+A convenience installer script is provided that detects your distribution,
+checks the prerequisites and installs the GUI package **together with** the
+`excalibur-wmi` DKMS driver using your native package manager.
+
+**Download it, read it, then run it.** Do **not** pipe it straight into a shell
+— `curl … | sudo bash` is **not recommended**, because you would run code you
+never looked at as root:
+
+```bash
+# 1. download
+curl -fsSLO https://raw.githubusercontent.com/msahhf/excalibur-control-center/main/scripts/install.sh
+
+# 2. read it (recommended)
+less install.sh
+
+# 3. run it (root is required for the actual install)
+chmod +x install.sh
+sudo ./install.sh
+```
+
+Options:
+
+```bash
+./install.sh --check      # detect distro + prereqs, show what WOULD be installed
+                          # (does NOT require root, does NOT download/install)
+sudo ./install.sh --version 0.5.6   # install a specific release instead of latest
+sudo ./install.sh --uninstall       # remove the installed packages
+./install.sh --help                 # usage
+```
+
+Supported distributions: Arch-based (including CachyOS), Debian 13 (trixie) and
+Ubuntu 24.04 LTS (noble). On any other system the script exits with an error and
+points you to the AppImage or the source archive.
+
+> **Warning:** the script requires root and has **not been tested on real
+> hardware** yet.
+>
+> **Note:** the script currently lives only in the repository — it is **not yet
+> included in any release**. The `raw.githubusercontent.com` URL above therefore
+> always points at the latest `main` branch, not at a tagged release.
 
 ### Arch Linux / CachyOS
 
@@ -100,7 +144,10 @@ Install both the GUI and the DKMS driver package (this pulls in `dkms`; kernel
 headers for your running kernel must be installed for the module to build):
 
 ```bash
-sudo apt install ./excalibur-control-center_<ver>_amd64.deb ./excalibur-control-center-dkms_<ver>_all.deb
+# Debian 13 (trixie):
+sudo apt install ./excalibur-control-center_<ver>-1.deb13_amd64.deb ./excalibur-control-center-dkms_<ver>-1.deb13_all.deb
+# Ubuntu 24.04 (noble):
+sudo apt install ./excalibur-control-center_<ver>-1.ubuntu24.04_amd64.deb ./excalibur-control-center-dkms_<ver>-1.ubuntu24.04_all.deb
 # remove:
 sudo apt remove excalibur-control-center excalibur-control-center-dkms
 ```
@@ -196,7 +243,8 @@ API is not present in the 6.18 LTS kernel, so the module does not build there
 
 Telemetry values are displayed from the underlying hwmon readings without smoothing,
 averaging or arbitrary clamping. What the hardware reports is what the application
-shows.
+shows. Physically implausible readings (outside sane bounds) are reported as
+unavailable rather than displayed as real.
 
 ## Diagnostics
 
@@ -210,7 +258,7 @@ versions, the hwmon device path and the recent temperature/fan history.
 ## Status
 
 ```
-Current release : v0.5.6
+Current release : v0.5.8
 Stage           : Public release / active development
 Platform        : Linux
 Primary target  : CachyOS / Arch Linux
