@@ -38,7 +38,15 @@ armed by the user, single-shot, and followed by a verification check.
    cat "$HWMON/device/cfg_errors"                    # 0 expected
    ```
 
-   `read_config=1` is one GET only (board id + power mode, both DSDT-verified
+   > **Note (2027-01-01):** the first live run loaded the module with
+> `power_write=0` and then tried `echo 1 > .../parameters/power_write`; that
+> failed because the old driver tied the write attribute's mode to a load-time
+> gate (0444). Fixed in the driver: `power_mode` is always 0644 and
+> `rgb_commit` 0200, the gate is checked in the store, so `echo 1` at runtime
+> works for root and no reload is needed. Loading with `power_write=1` /
+> `rgb_write=1` still works as before (and is the single-shot arm).
+
+`read_config=1` is one GET only (board id + power mode, both DSDT-verified
    read-only; `GET 0x0205` writes only the constant `DAT2=1` and never touches
    the EC; `GET 0x0300` does `ECRD(APMD)`). If `board_id` is not `1` or `cfg_errors`
    grows, stop and report before arming any write gate.

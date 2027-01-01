@@ -1,0 +1,13 @@
+# Optional helper rule for the EXCALIBUR Control Center opt-in write paths.
+#
+# The driver creates power_mode / rgb_commit owned by root and refuses every
+# write with -EPERM while its runtime gate is 0 (the default). This rule only
+# grants the local "users" group write permission on those two attributes so
+# the GUI can write AFTER an administrator has armed a gate:
+#
+#   echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write
+#
+# A closed gate (0) still rejects writes with -EPERM, so this rule never
+# enables a hardware write by itself. If your kernel refuses chmod on sysfs
+# files, run the runbook commands directly as root instead.
+SUBSYSTEM=="wmi", DRIVER=="excalibur-wmi", RUN+="/bin/sh -c 'for f in power_mode rgb_commit; do [ -e /sys%p/$f ] && chgrp users /sys%p/$f && chmod 0660 /sys%p/$f; done'"

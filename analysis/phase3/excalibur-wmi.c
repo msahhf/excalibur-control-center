@@ -46,9 +46,14 @@
  *       arm edilmelidir). Gecersiz girdi kapıyı tuketmez ve WMI'ya gitmez.
  *   2 = oturum: root 0 yazana kadar (kill switch) izin verir.
  *   Her iki kapi da yukleme aninda modprobe ile verilebilir veya root
- *   tarafindan sysfs parametresine yazilarak arm edilir; GUI normal kullanici
- *   olarak yalnizca kapi acikken yazabilir (sysfs attribute izni 0666, aksi
- *   halde 0444; asil kontrol store icindeki kapi kontroludur).
+ *   tarafindan sysfs parametresine yazilarak (echo 1, parametreler 0644)
+ *   runtime'da arm edilir. Yazma attribute'lari modul yuklenirken her zaman
+ *   ayni izinle olusturulur (power_mode 0644, rgb_commit 0200); erisim karari
+ *   izinle degil, store icindeki kapi kontroluyle verilir (kapi 0 ise root
+ *   dahil herkes -EPERM alir). 7.4 kernel sysfs'i 0666 iznini reddedip WARN
+ *   urettigi icin dunya-yazilabilir izin KULLANILMAZ. Normal kullanici GUI'nin
+ *   yazabilmesi icin yonetici udev kuraliyla (chgrp/chmod) grup izni verebilir
+ *   (bkz. docs/safe-write-design.md).
  *
  *   power_mode store: 0/1/2 -> TEK SET 0x0300 (ECWT(APMD) + NPCF guc
  *   tablolari + Notify). Fan register'larina dokunmaz. Yazma sonrasi deger
@@ -709,30 +714,20 @@ static struct attribute *excalibur_cfg_attrs[] = {
 };
 
 /*
- * Yazma attribute'larinin izinleri YUKLEME ANINDAKI kapi degerine baglidir:
- *   kapi=0  -> 0444 (normal kullanici yazamaz; VFS reddeder)
- *   kapi>0  -> 0666 (root opt-in ettikten sonra yerel GUI yazabilir)
- * Asil guvenlik karari store icindeki kapi kontroludur: kapi calisma aninda
- * 0'a cevrilirse (kill switch) dosya izni 0666 kalmis olsa bile her yazma
- * -EPERM doner ve HICBIR WMI cagrisi yapilmaz.
+ * Yazma attribute'lari her zaman ayni izinle olusturulur:
+ *   power_mode -> 0644 (DEVICE_ATTR_RW), rgb_commit -> 0200 (DEVICE_ATTR_WO).
+ * 0666 gibi dunya-yazilabilir bir izin 7.4 sysfs'inde "Invalid permissions"
+ * WARN'i uretir/taint birakir; bu yuzden kullanilmaz. Guvenlik karari tamamen
+ * store icindeki kapi kontrolundedir: kapi 0 iken (varsayilan / kill switch)
+ * root dahil her yazma -EPERM doner ve HICBIR WMI cagrisi yapilmaz. Kapi
+ * yalnizca root tarafindan (parametre 0644) acilabilir; boylece yerel bir GUI
+ * yalnizca yonetici opt-in ettikten sonra yazabilir. Normal kullanici GUI
+ * yazmasi icin yonetici udev kuraliyla power_mode/rgb_commit uzerine grup
+ * izni (or. chgrp users + chmod 0660) ekleyebilir; kapali kapida bu yine
+ * -EPERM alir.
  */
-static umode_t excalibur_attr_visible(struct kobject *kobj, struct attribute *a,
-				      int n)
-{
-	if (a == &dev_attr_power_mode.attr) {
-		const int g = READ_ONCE(power_write);
-		return (g == 1 || g == 2) ? 0666 : 0444;
-	}
-	if (a == &dev_attr_rgb_commit.attr) {
-		const int g = READ_ONCE(rgb_write);
-		return (g == 1 || g == 2) ? 0666 : 0444;
-	}
-	return a->mode;
-}
-
 static const struct attribute_group excalibur_cfg_group = {
 	.attrs = excalibur_cfg_attrs,
-	.is_visible = excalibur_attr_visible,
 };
 
 /* Cagri sirasinda d->lock tutulmalidir. */
