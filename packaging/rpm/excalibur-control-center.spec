@@ -21,14 +21,14 @@ Requires:       dkms
 %description
 Native Qt6 desktop application showing CPU/GPU temperature and fan RPM telemetry
 exposed through the Linux hwmon interface for CASPER EXCALIBUR G870 laptops.
-Strictly read-only; never requires root.
+Read-only telemetry by default (optional gated writes); never requires root.
 
 %package dkms
 Summary:        excalibur-wmi hwmon driver sources (read-only by default, DKMS)
 Requires:       dkms
 Requires:       %{name} = %{version}-%{release}
 %description dkms
-DKMS sources for the excalibur-wmi read-only hwmon kernel module. The dkms
+DKMS sources for the excalibur-wmi hwmon kernel module (read-only telemetry by default). The dkms
 framework builds the module for each installed kernel. Requires the 7.2.x kernel
 WMI API (wmidev_set_block/query_block).
 
@@ -44,6 +44,8 @@ DESTDIR=%{buildroot} cmake --install build
 mkdir -p %{buildroot}/usr/src/excalibur-wmi-%{version}
 install -m644 driver/dkms.conf driver/Makefile analysis/phase3/excalibur-wmi.c LICENSE \
     %{buildroot}/usr/src/excalibur-wmi-%{version}/
+install -Dm644 driver/70-excalibur-wmi.rules \
+    %{buildroot}%{_udevrulesdir}/70-excalibur-wmi.rules
 
 %post dkms
 for kver in $(ls /lib/modules 2>/dev/null); do
@@ -66,6 +68,7 @@ fi
 
 %files dkms
 /usr/src/excalibur-wmi-%{version}
+%{_udevrulesdir}/70-excalibur-wmi.rules
 
 %changelog
 * Sat Oct 17 2026 Muhammedsah Fidan <muhammedsahfidan@gmail.com> - 0.5.8-1

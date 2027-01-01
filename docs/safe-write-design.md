@@ -49,9 +49,11 @@ project can perform: the EC power profile (`SET 0x0300`) and an RGB LED command
 
 ## Activation (manual, user at the machine)
 
-Arming must be done by root (the GUI user only gets write permission for the
-attribute when the module was loaded with an armed gate; the store handler
-checks the gate again on every write).
+Arming must be done by root (the gate parameters are 0644 and can be written at
+runtime; the store handler checks the gate on every write). The write
+attributes themselves are created with a constant permission (power_mode 0644,
+rgb_commit 0200) — a world-writable 0666 mode is rejected by the 7.4 sysfs with
+a WARN, so the security decision is the store-side gate only.
 
 ```sh
 # 1) Optional read-only config (board id, current power mode) - GET only
@@ -72,16 +74,25 @@ echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/read_config
 ```
 
 After a single-shot write, the gate parameter reads `0` again; re-arm with
-`echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write` (the
-attribute keeps its write permission from load time) or reload the module.
+`echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/power_write` (root can
+always write the 0644 attribute; no module reload needed) or reload the module
+with the gate parameter set.
+
+**GUI write access (optional).** A normal desktop user cannot write the 0644
+root-owned attributes. After arming a gate, the GUI can write only if an
+administrator grants group access to `power_mode` / `rgb_commit`. The repository
+ships an optional udev helper rule (`driver/70-excalibur-wmi.rules`)
+that sets `users` group write permission on those two files; a closed gate (0)
+still returns `-EPERM`, so the rule never enables a write by itself. If your
+kernel refuses chmod on sysfs files, use the runbook commands as root instead.
 
 ## Sysfs interface (`/sys/class/hwmon/hwmonN/device/`)
 
 | Attribute | Mode | Direction |
 |---|---|---|
 | `board_id` | 0444 | read: `GET 0x0205` (needs `read_config`) |
-| `power_mode` | 0444 gate off / 0666 armed at load | read `GET 0x0300`; write `0`/`1`/`2` → `SET 0x0300` |
-| `rgb_commit` | 0444 gate off / 0666 armed at load | write `"zone mode brightness r g b"` → `SET 0xFB00/0x0100` |
+| `power_mode` | 0644 (gate checked in store) | read `GET 0x0300`; write `0`/`1`/`2` → `SET 0x0300` |
+| `rgb_commit` | 0200 (write-only; gate checked in store) | write `"zone mode brightness r g b"` → `SET 0xFB00/0x0100` |
 | `power_gate` | 0444 | read: current `power_write` value (0/1/2) |
 | `rgb_gate` | 0444 | read: current `rgb_write` value (0/1/2) |
 | `cfg_errors` | 0444 | read: failed optional GET counter (diagnostics) |
@@ -166,8 +177,11 @@ No automatic rollback write is issued.
 - `ctest` (headless, synthetic sysfs + offscreen GUI): lighting validation,
   `HwmonClient` gate enforcement and error mapping, `TelemetryModel` refresh
   after writes, offscreen rendering of all pages with gates closed and armed.
-- Not verified: real hardware acceptance of `SET 0x0300` / `SET 0xFB00`, actual
-  power/thermal effect, actual LED zone mapping/effects/brightness, suspend
-  behaviour on the laptop.
+- First live hardware run (2027-01-01, user at the machine): `SET 0x0300`
+  0→2→0 verified (read-back + dmesg); `SET 0xFB00/0x0100` zone 6 Static level 1
+  green + vendor Off frame verified (instant return, LED visibly changed) —
+  see the session report `ek-D-ilk-yazma-testleri.md`.
+- Still not verified: other zones/effects, brightness levels 0/2 on hardware,
+  actual power/thermal deltas, suspend behaviour.
 - Vendor/DSDT protocol audit: `docs/vendor-protocol-audit.md`.
 - Step-by-step first live test (user at machine): `docs/write-test-runbook.md`.

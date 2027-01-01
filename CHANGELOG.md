@@ -35,6 +35,26 @@
 
 ### Fixed
 
+- **Runtime gate arming + sysfs permissions.** The write attributes were tied
+  to a load-time permission (0444 when the gate was off), so arming
+  `power_write`/`rgb_write` at runtime had no effect, and the 0666 mode was
+  rejected by the 7.4 kernel sysfs with an `Invalid permissions` WARN and taint.
+  `power_mode` is now always 0644 and `rgb_commit` 0200; the gate is checked in
+  the store only, so `echo 1 > .../parameters/<gate>` works for root without a
+  reload and a closed gate still returns `-EPERM` for everyone. An optional
+  udev helper rule (`driver/70-excalibur-wmi.rules`, installed by the
+  packages) grants `users` group write permission for the GUI; it never enables
+  a write by itself.
+- **Lighting page redesign (Windows EXCALIBUR Control Center LED layout).**
+  Zone tabs (Zone A/B/C, Logo, Trunk) with colour identity dots over an
+  interactive laptop-deck schematic (click a zone to select it), effect tiles
+  (Static / Breathing / Colorful cycle / Ambilight / Off), HSV colour wheel
+  with hex/RGB readout, 3-level brightness bar (5 % / 50 % / 100 %, keyboard
+  operable), profile presets (Office / Gaming / Performance / Custom), Select
+  all and LED on/off switches, and an explicit **Apply** button. Everything
+  stays disabled and read-only until the driver reports an armed `rgb_write`
+  gate; the preview shows the command, never a claimed LED state. Compact
+  layout at the minimum window size.
 - **Lighting brightness range.** The DSDT `SET 0x0100` branch maps the
   brightness nibble only for 0, 1 and 2; nibble 3–15 leaves `LKBL` unwritten.
   The Lighting page, `Lighting::isValid` and the driver whitelist now accept

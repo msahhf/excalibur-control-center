@@ -24,4 +24,6 @@ override_dh_auto_install:
 	VERSION=$$(dpkg-parsechangelog -S Version | cut -d- -f1); \
 	install -d debian/tmp/usr/src/excalibur-wmi-$$VERSION; \
 	install -m644 driver/dkms.conf driver/Makefile analysis/phase3/excalibur-wmi.c LICENSE \
-		debian/tmp/usr/src/excalibur-wmi-$$VERSION/
+		debian/tmp/usr/src/excalibur-wmi-$$VERSION/; \
+	install -Dm644 driver/70-excalibur-wmi.rules \
+		debian/tmp/usr/lib/udev/rules.d/70-excalibur-wmi.rules

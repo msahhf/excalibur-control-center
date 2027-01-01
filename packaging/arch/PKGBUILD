@@ -93,4 +93,14 @@ package() {
   install -m644 "$srcdir/$pkgname-$pkgver/driver/Makefile" "$dkmsdir/Makefile"
   install -m644 "$srcdir/$pkgname-$pkgver/analysis/phase3/excalibur-wmi.c" "$dkmsdir/excalibur-wmi.c"
   install -m644 "$srcdir/$pkgname-$pkgver/LICENSE" "$dkmsdir/LICENSE"
+
+  # 3. Optional udev helper for the opt-in write attributes (group write only;
+  #    the driver gate still decides whether a write is accepted). The helper
+  #    ships in new source trees; a pre-existing tagged release archive that
+  #    predates it builds without it (the attribute permissions are the same
+  #    0644/0200 defaults, only the group grant is missing).
+  if [[ -f "$srcdir/$pkgname-$pkgver/driver/70-excalibur-wmi.rules" ]]; then
+    install -Dm644 "$srcdir/$pkgname-$pkgver/driver/70-excalibur-wmi.rules" \
+      "$pkgdir/usr/lib/udev/rules.d/70-excalibur-wmi.rules"
+  fi
 }

@@ -836,105 +836,230 @@
 <context>
     <name>LightingPage</name>
     <message>
-        <location filename="../src/pages/lightingpage.cpp" line="+38"/>
+        <location filename="../src/pages/lightingpage.cpp" line="+847"/>
         <source>Lighting</source>
         <translation>Aydınlatma</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Send one RGB LED command, only while an administrator has armed the driver&apos;s write gate.</source>
-        <translation>Yalnızca bir yönetici sürücünün yazma kapısını açtığında tek bir RGB LED komutu gönderin.</translation>
+        <translation type="vanished">Yalnızca bir yönetici sürücünün yazma kapısını açtığında tek bir RGB LED komutu gönderin.</translation>
     </message>
     <message>
-        <location line="+19"/>
         <source>LED command</source>
-        <translation>LED komutu</translation>
+        <translation type="vanished">LED komutu</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>Zone</source>
-        <translation>Bölge</translation>
+        <translation type="vanished">Bölge</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Effect</source>
-        <translation>Efekt</translation>
+        <translation type="vanished">Efekt</translation>
     </message>
     <message>
-        <location line="+18"/>
         <source>ZONE</source>
-        <translation>BÖLGE</translation>
+        <translation type="vanished">BÖLGE</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>EFFECT</source>
-        <translation>EFEKT</translation>
+        <translation type="vanished">EFEKT</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Brightness level (0-2)</source>
-        <translation>Parlaklık düzeyi (0-2)</translation>
+        <translation type="vanished">Parlaklık düzeyi (0-2)</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>BRIGHTNESS LEVEL (0-2)</source>
-        <translation>PARLAKLIK DÜZEYİ (0-2)</translation>
+        <translation type="vanished">PARLAKLIK DÜZEYİ (0-2)</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Red</source>
-        <translation>Kırmızı</translation>
+        <translation type="vanished">Kırmızı</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Green</source>
-        <translation>Yeşil</translation>
+        <translation type="vanished">Yeşil</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Blue</source>
-        <translation>Mavi</translation>
+        <translation type="vanished">Mavi</translation>
     </message>
     <message>
-        <location line="+14"/>
         <source>Command preview color</source>
-        <translation>Komut önizleme rengi</translation>
+        <translation type="vanished">Komut önizleme rengi</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>COLOUR</source>
-        <translation>RENK</translation>
+        <translation type="vanished">RENK</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>Send command</source>
-        <translation>Komutu gönder</translation>
+        <translation type="vanished">Komutu gönder</translation>
     </message>
     <message>
-        <location line="+35"/>
         <source>How writes are gated</source>
-        <translation>Yazmalar nasıl korunuyor</translation>
+        <translation type="vanished">Yazmalar nasıl korunuyor</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Read-only by default. Writes only happen after an administrator arms the driver gate:
   single-shot (one command, then the gate closes):
     echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
   kill switch (stop all writes immediately):
     echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write</source>
-        <translation>Varsayılan salt okunur. Yazma yalnızca bir yönetici sürücü kapısını açtıktan sonra olur:
+        <translation type="vanished">Varsayılan salt okunur. Yazma yalnızca bir yönetici sürücü kapısını açtıktan sonra olur:
   tek atış (bir komut, sonra kapı kapanır):
     echo 1 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write
   kill switch (tüm yazmaları hemen durdurur):
     echo 0 | sudo tee /sys/module/excalibur_wmi/parameters/rgb_write</translation>
     </message>
     <message>
-        <location line="+10"/>
         <source>The colour above is a preview of the command, not the LED&apos;s current state: this protocol has no verified read-back. A refused or failed command is reported and nothing is retried automatically. To return to the previous lighting, send the Off effect (with the gate armed) or restore it from the firmware/Windows side.</source>
-        <translation>Yukarıdaki renk komutun önizlemesidir, LED&apos;in şu anki durumu değildir: bu protokolde doğrulanmış geri okuma yoktur. Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için (kapı açıkken) Kapalı efektini gönderin ya da firmware/Windows tarafından geri yükleyin.</translation>
+        <translation type="vanished">Yukarıdaki renk komutun önizlemesidir, LED&apos;in şu anki durumu değildir: bu protokolde doğrulanmış geri okuma yoktur. Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için (kapı açıkken) Kapalı efektini gönderin ya da firmware/Windows tarafından geri yükleyin.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="-790"/>
+        <source>Zone A</source>
+        <translation>Bölge A</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Zone B</source>
+        <translation>Bölge B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Zone C</source>
+        <translation>Bölge C</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Logo</source>
+        <translation>Logo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+595"/>
+        <source>Trunk</source>
+        <translation>Şerit</translation>
+    </message>
+    <message>
+        <location line="-594"/>
+        <source>All zones</source>
+        <translation>Tüm bölgeler</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Keyboard</source>
+        <translation>Klavye</translation>
+    </message>
+    <message>
+        <location line="+356"/>
+        <source>Colour wheel</source>
+        <translation>Renk çemberi</translation>
+    </message>
+    <message>
+        <location line="+129"/>
+        <source>LED zone schematic</source>
+        <translation>LED bölge şeması</translation>
+    </message>
+    <message>
+        <location line="+157"/>
+        <source>Brightness level</source>
+        <translation>Parlaklık düzeyi</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Brightness</source>
+        <translation>Parlaklık</translation>
+    </message>
+    <message>
+        <location line="+122"/>
+        <source>LED control: pick a zone, an effect, a colour and a brightness level.</source>
+        <translation>LED kontrolü: bir bölge, efekt, renk ve parlaklık düzeyi seçin.</translation>
+    </message>
+    <message>
+        <location line="+78"/>
+        <source>Select all zones</source>
+        <translation>Tüm bölgeleri seç</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Select all</source>
+        <translation>Tümünü seç</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+1"/>
+        <source>LED on/off</source>
+        <translation>LED aç/kapat</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Static</source>
+        <translation>Sabit</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Breathing</source>
+        <translation>Nefes alma</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Colorful cycle</source>
+        <translation>Renk döngüsü</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ambilight</source>
+        <translation>Ambilight</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off</source>
+        <translation>Kapalı</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Command preview colour</source>
+        <translation>Komut önizleme rengi</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Office</source>
+        <translation>Ofis</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gaming</source>
+        <translation>Oyun</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Performance</source>
+        <translation>Performans</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Custom</source>
+        <translation>Özel</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Profile preset — fills the controls above; nothing is sent until you press Apply.</source>
+        <translation>Profil ön ayarı — yukarıdaki kontrolleri doldurur; Uygula'ya basmadan hiçbir şey gönderilmez.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Apply</source>
+        <translation>Uygula</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>The preview shows the command, not the LED&apos;s current state (this protocol has no verified read-back). A refused or failed command is reported and nothing is retried automatically. To return to the previous lighting, choose Off and Apply, or restore it from Windows.</source>
+        <translation>Önizleme komutu gösterir, LED'in şu anki durumunu değil (bu protokolde doğrulanmış geri okuma yok). Reddedilen veya başarısız olan komut bildirilir ve hiçbir şey otomatik olarak yeniden denenmez. Önceki aydınlatmaya dönmek için Kapalı'yı seçip Uygula'ya basın ya da Windows tarafından geri yükleyin.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Lighting unavailable</source>
         <translation>Aydınlatma kullanılamıyor</translation>
     </message>
@@ -944,7 +1069,22 @@
         <translation>EXCALIBUR donanım arayüzü şu anda kullanılamıyor. Aydınlatma, excalibur_wmi sürücüsü yüklendiğinde görünür.</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+186"/>
+        <source>Active zone: all zones (%1)</source>
+        <translation>Etkin bölge: tüm bölgeler (%1)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Active zone: %1</source>
+        <translation>Etkin bölge: %1</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>R %1 · G %2 · B %3</source>
+        <translation>R %1 · G %2 · B %3</translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Write gate: unavailable.</source>
         <translation>Yazma kapısı: kullanılamıyor.</translation>
     </message>
@@ -964,12 +1104,12 @@
         <translation>Yazma kapısı: kapalı — salt okunur.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+54"/>
         <source>Command sent: %1 · %2 · brightness %3 · RGB %4 %5 %6.</source>
         <translation>Komut gönderildi: %1 · %2 · parlaklık %3 · RGB %4 %5 %6.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>The single-shot gate is now closed; re-arm it to send another command.</source>
         <translation>Tek atış kapısı artık kapalı; başka bir komut için yeniden açın.</translation>
     </message>
@@ -980,11 +1120,15 @@
     </message>
     <message>
         <location line="+4"/>
-        <source>Not sent: the write gate is closed (read-only). Arm single-shot or session mode in the driver first.</source>
-        <translation>Gönderilmedi: yazma kapısı kapalı (salt okunur). Önce sürücüde tek atış veya oturum modunu açın.</translation>
+        <source>Not sent: the write gate is closed (read-only), or this user has no write access. Arm the gate first.</source>
+        <translation>Gönderilmedi: yazma kapısı kapalı (salt okunur) ya da bu kullanıcının yazma erişimi yok. Önce kapıyı açın.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <source>Not sent: the write gate is closed (read-only). Arm single-shot or session mode in the driver first.</source>
+        <translation type="vanished">Gönderilmedi: yazma kapısı kapalı (salt okunur). Önce sürücüde tek atış veya oturum modunu açın.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Not sent: the EC interface is not available.</source>
         <translation>Gönderilmedi: EC arayüzü kullanılamıyor.</translation>
     </message>
