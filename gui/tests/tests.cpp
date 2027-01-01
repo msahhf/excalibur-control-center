@@ -14,6 +14,7 @@
 
 #include "app/appstate.h"
 #include "app/usersettings.h"
+#include "theme/theme.h"
 #include "util/sensorrange.h"
 #include "util/units.h"
 
@@ -55,12 +56,45 @@ void checkBand(AppState::Band got, AppState::Band want, const char *expr, int li
     }
 }
 
+// WCAG 2.1 relative luminance / contrast ratio for opaque sRGB colors.
+double channelLinear(int v)
+{
+    const double s = static_cast<double>(v) / 255.0;
+    return s <= 0.03928 ? s / 12.92 : std::pow((s + 0.055) / 1.055, 2.4);
+}
+
+double luminance(const QColor &c)
+{
+    return 0.2126 * channelLinear(c.red()) + 0.7152 * channelLinear(c.green())
+           + 0.0722 * channelLinear(c.blue());
+}
+
+double contrastRatio(const QColor &a, const QColor &b)
+{
+    const double la = luminance(a);
+    const double lb = luminance(b);
+    const double hi = la > lb ? la : lb;
+    const double lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+}
+
+void checkContrast(const QColor &fg, const QColor &bg, double min, const char *label, int line)
+{
+    const double ratio = contrastRatio(fg, bg);
+    if (ratio + 1e-9 < min) {
+        std::fprintf(stderr, "FAIL (line %d): %s contrast %.2f < %.2f\n",
+                     line, label, ratio, min);
+        ++g_failures;
+    }
+}
+
 } // namespace
 
 #define CHECK(cond) check((cond), #cond, __LINE__)
 #define CHECK_NEAR(got, want) checkNear((got), (want), 1e-9, #got " == " #want, __LINE__)
 #define CHECK_STR(got, want) checkStr((got), (want), __LINE__)
 #define CHECK_BAND(got, want) checkBand((got), (want), #got " == " #want, __LINE__)
+#define CHECK_CONTRAST(fg, bg, min, label) checkContrast((fg), (bg), (min), (label), __LINE__)
 
 int main()
 {
@@ -314,6 +348,52 @@ int main()
     CHECK(!SensorRange::fanRpmValid(SensorRange::kFanMinRpm - 1));
     CHECK(!SensorRange::fanRpmValid(SensorRange::kFanMaxRpm + 1));
     CHECK(!SensorRange::fanRpmValid(999999));
+
+    // =========================================================================
+    // theme/theme.cpp — WCAG AA contrast for every semantic text role
+    // =========================================================================
+    // Text roles must reach 4.5:1 on all four documented surfaces
+    // (background, sidebar, surface, surfaceElevated). This guards the exact
+    // accessibility regression class fixed in the AA-contrast audit: a token
+    // tweak must not silently fall below AA small-text contrast again.
+    for (Theme::Mode mode : {Theme::Mode::Dark, Theme::Mode::Light}) {
+        Theme::setMode(mode);
+        const char *name = Theme::isDark() ? "dark" : "light";
+        const QColor surfaces[] = {Theme::background(), Theme::sidebar(),
+                                   Theme::surface(), Theme::surfaceElevated()};
+        struct Role {
+            QColor color;
+            const char *label;
+        };
+        const Role roles[] = {
+            {Theme::textPrimary(), "textPrimary"},
+            {Theme::textSecondary(), "textSecondary"},
+            {Theme::textMuted(), "textMuted"},
+            {Theme::accent(), "accent"},
+            {Theme::success(), "success"},
+            {Theme::warning(), "warning"},
+            {Theme::critical(), "critical"},
+            {Theme::cool(), "cool"},
+        };
+        for (const Role &r : roles) {
+            for (const QColor &bg : surfaces) {
+                const double ratio = contrastRatio(r.color, bg);
+                if (ratio + 1e-9 < 4.5) {
+                    std::fprintf(stderr,
+                                 "FAIL (theme %s): %s contrast %.2f < 4.50 on #%06X\n",
+                                 name, r.label, ratio, bg.rgb() & 0xffffff);
+                    ++g_failures;
+                }
+            }
+        }
+        // The application palette keeps text legible on the accent highlight.
+        if (mode == Theme::Mode::Light) {
+            CHECK_CONTRAST(QColor(Qt::white), Theme::accent(), 4.5, "white on light accent");
+        } else {
+            CHECK_CONTRAST(QColor("#14171C"), Theme::accent(), 4.5, "dark ink on dark accent");
+        }
+    }
+    Theme::setMode(Theme::Mode::Dark);
 
     if (g_failures == 0) {
         std::printf("all tests passed\n");
