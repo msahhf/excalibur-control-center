@@ -37,9 +37,15 @@ responsive overflow (360/390/768/1366/1920), image loading, console errors, the
 synchronised horizontal scrollytelling (forward + backward, text/image/nav never
 diverging), sticky behaviour, the mobile vertical fallback, reduced motion, the
 read-only pipeline diagram, the downloads selector (real URLs + keyboard), the
-EN/TR/DE localisation (lang, title, meta, persistence) and the footer credit,
-and writes reference screenshots to `test-output/` (git-ignored). Override the
-browser with `CHROMIUM=/path`.
+EN/TR/DE localisation (lang, title, meta, persistence), the footer credit,
+structural accessibility (single `h1`, alt text, accessible names), the mobile
+menu's hidden-when-closed/Escape/focus-return behaviour and the lightbox focus
+trap, and writes reference screenshots to `test-output/` (git-ignored). Override
+the browser with `CHROMIUM=/path`.
+
+CI runs `npm ci`, `npm run typecheck`, `npm run lint` and `npm run build` in the
+`website` job; the real-browser `npm run shots` pass is run locally because it
+needs a system Chromium.
 
 ## Structure
 

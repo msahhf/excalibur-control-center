@@ -183,12 +183,36 @@ try {
     if (heroSrc?.includes("dashboard-dark.png")) ok("desktop: hero uses the real dashboard screenshot");
     else fail(`desktop: hero src = ${heroSrc}`);
 
+    // Structural accessibility: one h1, every image has alt, every control a name.
+    const a11y = await page.evaluate(() => {
+      const nameOf = (el) =>
+        (el.getAttribute("aria-label") || el.textContent || el.getAttribute("title") || "").trim();
+      return {
+        h1: document.querySelectorAll("h1").length,
+        missingAlt: [...document.images].filter((i) => !i.getAttribute("alt")?.trim()).length,
+        unnamedButtons: [...document.querySelectorAll("button")].filter((b) => !nameOf(b)).length,
+        unnamedLinks: [...document.querySelectorAll("a")].filter((a) => !nameOf(a)).length,
+      };
+    });
+    eq(a11y.h1, 1, "desktop: exactly one h1");
+    eq(a11y.missingAlt, 0, "desktop: images with non-empty alt");
+    eq(a11y.unnamedButtons, 0, "desktop: buttons with accessible names");
+    eq(a11y.unnamedLinks, 0, "desktop: links with accessible names");
+
     // lightbox
-    await page.locator(".hero__shot .shot").click();
+    const heroShot = page.locator(".hero__shot .shot");
+    await heroShot.click();
     await page.waitForSelector(".lb", { state: "visible", timeout: 3000 });
     await page.screenshot({ path: `${outDir}/lightbox.png` });
+    await page.keyboard.press("Tab");
+    const focusInDialog = await page.evaluate(() => !!document.activeElement?.closest(".lb"));
+    if (focusInDialog) ok("desktop: lightbox traps Tab focus inside the dialog");
+    else fail("desktop: lightbox let Tab escape to the page");
     await page.keyboard.press("Escape");
     await page.waitForSelector(".lb", { state: "detached", timeout: 3000 });
+    const focusRestored = await page.evaluate(() => document.activeElement?.classList.contains("shot"));
+    if (focusRestored) ok("desktop: lightbox returns focus to the trigger");
+    else fail("desktop: lightbox did not restore focus to the trigger");
     ok("desktop: lightbox opens and closes with Escape");
 
     await scrollAll(page);
@@ -457,10 +481,34 @@ try {
     const inlineImgs = await page.locator(".scene .scene__media img").count();
     eq(inlineImgs, 4, "mobile: four inline scene images");
 
+    // Closed mobile menu must be hidden from both sight and the tab order.
+    const closedPanel = await page.evaluate(() => {
+      const p = document.querySelector(".nav__panel");
+      return { visibility: getComputedStyle(p).visibility, ariaHidden: p.getAttribute("aria-hidden") };
+    });
+    eq(closedPanel.visibility, "hidden", "mobile: closed menu is hidden");
+    eq(closedPanel.ariaHidden, "true", "mobile: closed menu is aria-hidden");
+
     await page.locator(".nav__burger").click();
     await page.waitForTimeout(500);
     if (await page.locator("#mobile-menu a").first().isVisible()) ok("mobile: menu opens");
     else fail("mobile: menu did not open");
+    eq(await page.evaluate(() => document.querySelector(".nav__panel").getAttribute("aria-hidden")), "false", "mobile: open menu is exposed");
+
+    // Escape closes the menu and returns focus to the burger button.
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(450);
+    const escClosed = await page.evaluate(() => ({
+      open: document.querySelector(".nav")?.classList.contains("is-open"),
+      onBurger: document.activeElement?.classList.contains("nav__burger"),
+    }));
+    if (!escClosed.open) ok("mobile: Escape closes the menu");
+    else fail("mobile: Escape did not close the menu");
+    if (escClosed.onBurger) ok("mobile: Escape returns focus to the menu button");
+    else fail("mobile: Escape did not return focus to the menu button");
+
+    await page.locator(".nav__burger").click();
+    await page.waitForTimeout(500);
     const deBtn = page.locator("#mobile-menu .lang__btn", { hasText: "DE" });
     if (await deBtn.count()) ok("mobile: language switcher in menu");
     else fail("mobile: language switcher not in menu");

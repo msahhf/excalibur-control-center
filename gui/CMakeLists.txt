@@ -137,6 +137,48 @@ if(EXCALIBUR_BUILD_TESTS)
     target_include_directories(excalibur-tests PRIVATE src)
     target_link_libraries(excalibur-tests PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
     add_test(NAME units-and-settings COMMAND excalibur-tests)
+
+    # Read-only hwmon layer against a synthetic sysfs tree in a temp dir.
+    add_executable(excalibur-hwmon-tests
+        tests/hwmon_tests.cpp
+        src/hwmonclient.cpp
+        src/hwmonclient.h
+        src/util/sensorrange.h)
+    target_include_directories(excalibur-hwmon-tests PRIVATE src)
+    target_link_libraries(excalibur-hwmon-tests PRIVATE Qt6::Core)
+    add_test(NAME hwmon-readonly COMMAND excalibur-hwmon-tests)
+
+    # TelemetryModel polling/history and Diagnostics JSON export.
+    add_executable(excalibur-model-tests
+        tests/model_diagnostics_tests.cpp
+        src/hwmonclient.cpp
+        src/hwmonclient.h
+        src/util/sensorrange.h
+        src/util/units.h
+        src/app/appstate.cpp
+        src/app/appstate.h
+        src/app/diagnostics.cpp
+        src/app/diagnostics.h
+        src/app/systeminfo.cpp
+        src/app/systeminfo.h
+        src/app/telemetrymodel.cpp
+        src/app/telemetrymodel.h
+        src/app/usersettings.cpp
+        src/app/usersettings.h
+        src/theme/theme.cpp
+        src/theme/theme.h)
+    target_include_directories(excalibur-model-tests PRIVATE src)
+    target_link_libraries(excalibur-model-tests PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+    add_test(NAME telemetry-and-diagnostics COMMAND excalibur-model-tests)
+
+    # Offscreen GUI/QA hooks exercise the real window/runtime in a synthetic
+    # hwmon tree; only available when the dev-only hooks are compiled in.
+    if(EXCALIBUR_DEV_HOOKS)
+        add_test(NAME offscreen-hooks
+            COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/offscreen_hooks.sh
+                    $<TARGET_FILE:excalibur-control-center>)
+        set_tests_properties(offscreen-hooks PROPERTIES TIMEOUT 180)
+    endif()
 endif()
 
 # --- Desktop integration (packaging-ready, standard freedesktop layout) -------

@@ -202,6 +202,7 @@ export const de: Dict = {
     appimageNoDriver: "So sieht die App aus, wenn der Treiber nicht installiert ist.",
     all: "Alle Downloads",
     shaLabel: "SHA-256 (zum Kopieren klicken)",
+    shaCopied: "SHA-256 kopiert",
     groups: {
       ui: "Oberfläche",
       driver: "Treiber (für Live-Telemetrie erforderlich)",

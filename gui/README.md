@@ -1,4 +1,4 @@
-# EXCALIBUR Control Center — GUI (v0.5.1)
+# EXCALIBUR Control Center — GUI (v0.5.8)
 
 Read-only telemetry dashboard for the **CASPER EXCALIBUR G870** (NLXB 001).
 
@@ -122,7 +122,33 @@ to test parsing/status logic against a fake tree; it does not affect hardware.
 ## Not present in v0.5.1
 
 Power mode, keyboard RGB, fan boost, manual fan control — intentionally absent.
-(Manual fan control is unsupported by this firmware: `SET 0x205` is a no-op.)
+(Manual fan control is unsupported by this firmware: the fan-control `SET` branches are empty or absent in the verified DSDT. This is static firmware evidence; no live write test has been performed.)
+
+## Tests
+
+```sh
+cmake -S gui -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DEXCALIBUR_BUILD_TESTS=ON -DEXCALIBUR_DEV_HOOKS=ON
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
+```
+
+The CTest suite is headless and uses no real `/sys` or display:
+
+- `units-and-settings` — temperature conversion/formatting, settings parsing
+  and validation, thermal bands/hysteresis, plausibility bounds, and WCAG AA
+  contrast for every theme text role on every documented surface.
+- `hwmon-readonly` — `HwmonClient` discovery/read/status against a synthetic
+  hwmon tree in a temporary directory (implausible values become unavailable).
+- `telemetry-and-diagnostics` — `TelemetryModel` polling, history cap/emission
+  and diagnostics JSON shape, privacy and file export.
+- `offscreen-hooks` — when `EXCALIBUR_DEV_HOOKS=ON`, runs the real window under
+  `QT_QPA_PLATFORM=offscreen` with a synthetic hwmon fixture: one-shot probe,
+  diagnostics export, runtime settings exercise, tray/navigation stress,
+  settings persistence and offscreen PNG rendering of all six pages.
+
+The website has its own checks under `website/` (`npm run typecheck`,
+`npm run lint`, `npm run build`, `npm run shots`).
 
 ## Dev-only hooks (not part of the shipped app)
 

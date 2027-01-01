@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SheetHead } from "./SheetHead";
 import { IconArrow, IconDownload } from "./Icons";
 import { QuickInstall } from "./QuickInstall";
@@ -25,25 +25,41 @@ function formatSize(bytes: number): string {
 }
 
 // Short digest that expands to the full sha256 and copies it on click.
-function ShaChip({ value, label }: { value: string; label: string }) {
+function ShaChip({ value, label, copiedLabel }: { value: string; label: string; copiedLabel: string }) {
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const onToggle = () => {
     setOpen((v) => !v);
-    navigator.clipboard?.writeText(value).catch(() => {});
+    navigator.clipboard?.writeText(value).then(
+      () => {
+        setCopied(true);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setCopied(false), 2000);
+      },
+      () => {},
+    );
   };
 
   return (
-    <button
-      type="button"
-      className="pkg__sha tnum"
-      title={label}
-      aria-label={label}
-      translate="no"
-      onClick={onToggle}
-    >
-      {open ? value : `${value.slice(0, 12)}…`}
-    </button>
+    <>
+      <button
+        type="button"
+        className="pkg__sha tnum"
+        title={copied ? copiedLabel : label}
+        aria-label={copied ? copiedLabel : label}
+        translate="no"
+        onClick={onToggle}
+      >
+        {open ? value : `${value.slice(0, 12)}…`}
+      </button>
+      <span className="visually-hidden" role="status" aria-live="polite">
+        {copied ? copiedLabel : ""}
+      </span>
+    </>
   );
 }
 
@@ -179,7 +195,13 @@ export function Downloads() {
                       {typeof f.size === "number" && (
                         <span className="pkg__file-size tnum">{formatSize(f.size)}</span>
                       )}
-                      {f.sha256 && <ShaChip value={f.sha256} label={t.downloads.shaLabel} />}
+                      {f.sha256 && (
+                        <ShaChip
+                          value={f.sha256}
+                          label={t.downloads.shaLabel}
+                          copiedLabel={t.downloads.shaCopied}
+                        />
+                      )}
                     </span>
                     <a className="pkg__file-link" href={f.url} download>
                       {f.name === "SHA256SUMS" ? t.downloads.checksums : t.downloads.download}

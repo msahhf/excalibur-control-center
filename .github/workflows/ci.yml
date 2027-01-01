@@ -108,6 +108,33 @@ jobs:
             exit 1
           fi
 
+  website:
+    name: Website typecheck · lint · build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck (strict TypeScript, all locales)
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
   arch:
     name: Arch build · package · DKMS · validation
     runs-on: ubuntu-latest
@@ -174,9 +201,10 @@ jobs:
             exit 1
           fi
 
-      - name: Unit tests (temperature conversion + settings parsing)
+      - name: Unit tests + offscreen GUI hooks (ctest)
         run: |
-          cmake -S gui -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release -DEXCALIBUR_BUILD_TESTS=ON
+          cmake -S gui -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DEXCALIBUR_BUILD_TESTS=ON -DEXCALIBUR_DEV_HOOKS=ON
           cmake --build build-tests 2>&1 | tee build-tests.log
           if grep -q 'warning:' build-tests.log; then
             echo "::error::compiler warnings found in unit-test build (must be clean)"

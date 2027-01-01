@@ -1,7 +1,7 @@
 {
   "name": "excalibur-control-center-website",
   "private": true,
-  "version": "0.5.6",
+  "version": "0.5.8",
   "description": "Premium interactive product site for EXCALIBUR Control Center (static, no backend).",
   "type": "module",
   "scripts": {

@@ -93,11 +93,18 @@
   border-bottom: 1px solid var(--line);
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.35s var(--ease), padding 0.35s var(--ease);
+  visibility: hidden;
+  /* Visibility flips after the collapse finishes on close, and immediately on
+     open, so closed links are removed from the tab order without a flash. */
+  transition: max-height 0.35s var(--ease), padding 0.35s var(--ease),
+    visibility 0s linear 0.35s;
 }
 .nav.is-open .nav__panel {
   max-height: 34rem;
   padding: 0.4rem clamp(1.1rem, 3vw, 2.5rem) 1.1rem;
+  visibility: visible;
+  transition: max-height 0.35s var(--ease), padding 0.35s var(--ease),
+    visibility 0s linear 0s;
 }
 .nav__panel a {
   color: var(--ink-2);

@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Expanded test suite.** New CTest targets `hwmon-readonly` (HwmonClient
+  against a synthetic hwmon tree), `telemetry-and-diagnostics` (TelemetryModel
+  history/emission plus Diagnostics JSON shape, privacy and export) and
+  `offscreen-hooks` (real window under `QT_QPA_PLATFORM=offscreen`: probe,
+  diagnostics export, runtime settings, tray/navigation stress, settings
+  persistence and screenshot render of all six pages). Theme token contrast
+  checks now guard WCAG AA across both themes.
+- **Website CI gate.** A `website` job runs `npm ci`, strict TypeScript
+  typecheck, oxlint and the production build on every push/PR.
+- **Website accessibility polish.** Closed mobile menu is removed from the tab
+  order, Escape closes it and returns focus to the menu button; the lightbox
+  traps Tab focus and restores the trigger; SHA-256 copy announces its state via
+  a live region.
+
+### Fixed
+
+- **History chart reached 59 samples.** TelemetryModel computed "history still
+  filling" after appending, so the tick that filled the 60-sample window was not
+  emitted until a value changed. It is now computed before the append, so the
+  full 60-sample window reaches the UI.
+- **Website metadata version** now matches the v0.5.8 release.
+
 ## v0.5.8
 
 First published release since v0.5.6. (v0.5.7 was prepared but **never

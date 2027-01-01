@@ -198,6 +198,7 @@ export const en = {
     appimageNoDriver: "This is how the app looks when the driver is not installed.",
     all: "All downloads",
     shaLabel: "SHA-256 (click to copy)",
+    shaCopied: "SHA-256 copied",
     groups: {
       ui: "Interface",
       driver: "Driver (required for live telemetry)",

@@ -125,6 +125,11 @@ void TelemetryModel::poll()
     h.gpuTempC = s.gpuTempC;
     h.cpuFanRpm = s.cpuFanRpm;
     h.gpuFanRpm = s.gpuFanRpm;
+    // Emit while the history window is still filling (so the charts build up),
+    // including the tick that fills it to kHistorySize. Compute this BEFORE the
+    // append: after the append a full window would look "not filling" and the
+    // 60th sample would never reach the charts until a value changed.
+    const bool historyFilling = m_history.size() < kHistorySize;
     m_history.append(h);
     // Rolling 60-second window: trim by the real sample timestamp so the window
     // stays 60 s at every refresh interval (the poll timer also drives sampling),
@@ -135,10 +140,8 @@ void TelemetryModel::poll()
     while (m_history.size() > kHistorySize)
         m_history.removeFirst();
 
-    // Emit while the history window is still filling (so the charts build up),
-    // then only when a displayed value/state actually changed. Polling and
+    // Then only when a displayed value/state actually changed. Polling and
     // history sampling stay at 1 Hz; this only avoids redundant repaints.
-    const bool historyFilling = m_history.size() < kHistorySize;
     const bool changed = !m_hasEmitted || !sameSnapshot(s, m_snapshot);
     m_snapshot = s;
     if (!changed && !historyFilling)

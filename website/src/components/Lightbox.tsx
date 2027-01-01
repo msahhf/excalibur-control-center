@@ -40,6 +40,12 @@ export function LightboxProvider({ children }: { children: ReactNode }) {
     if (!shot) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
+      // Modal dialog: only the close button is focusable, so Tab must not
+      // move focus to the page behind the overlay.
+      if (e.key === "Tab") {
+        e.preventDefault();
+        closeRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;

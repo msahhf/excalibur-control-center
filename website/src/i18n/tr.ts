@@ -195,6 +195,7 @@ export const tr: Dict = {
     appimageNoDriver: "Sürücü kurulu değilken uygulama böyle görünür.",
     all: "Tüm indirmeler",
     shaLabel: "SHA-256 (kopyalamak için tıklayın)",
+    shaCopied: "SHA-256 kopyalandı",
     groups: {
       ui: "Arayüz",
       driver: "Sürücü (canlı telemetri için gerekli)",

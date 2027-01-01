@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "./Brand";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { IconGithub, IconDownload } from "./Icons";
@@ -33,6 +33,7 @@ export function Nav() {
   const { t } = useI18n();
   const solid = useScrolled(20);
   const [open, setOpen] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement | null>(null);
   const active = useActiveSection(NAV_IDS);
 
   useEffect(() => {
@@ -42,6 +43,18 @@ export function Nav() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        burgerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className={["nav", solid ? "is-solid" : "", open ? "is-open" : ""].filter(Boolean).join(" ")}>
@@ -77,6 +90,7 @@ export function Nav() {
         </div>
 
         <button
+          ref={burgerRef}
           className="nav__burger"
           type="button"
           aria-expanded={open}
@@ -90,7 +104,7 @@ export function Nav() {
         </button>
       </div>
 
-      <div className="nav__panel" id="mobile-menu">
+      <div className="nav__panel" id="mobile-menu" aria-hidden={!open}>
         {NAV_IDS.map((id) => (
           <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
             {t.nav[id]}
