@@ -905,7 +905,7 @@ LightingPage::LightingPage(QWidget *parent)
         }
     }
 
-    auto *root = PageUtils::makeCenteredColumn(this, 980);
+    auto *root = PageUtils::makeCenteredColumn(this);
 
     root->addWidget(PageUtils::pageHeader(
         tr("CONTROL"), tr("Lighting"),
@@ -1043,7 +1043,7 @@ LightingPage::LightingPage(QWidget *parent)
         m_colorArea = new QWidget;
         auto *ca = new QHBoxLayout(m_colorArea);
         ca->setContentsMargins(0, 0, 0, 0);
-        ca->setSpacing(Theme::Space::M);
+        ca->setSpacing(Theme::Space::L);
 
         m_wheel = new ColorWheel;
         m_wheel->onPick = [this](const QColor &c) { setColor(c); };

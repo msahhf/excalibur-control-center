@@ -3,12 +3,12 @@
 
 export const en = {
   meta: {
-    title: "EXCALIBUR Control Center — read-only telemetry for EXCALIBUR laptops",
+    title: "EXCALIBUR Control Center — telemetry and LEDs for EXCALIBUR laptops",
     description:
-      "A native Qt6, read-only telemetry app for CASPER EXCALIBUR laptops on Linux: CPU/GPU temperature, fan RPM, system information and an exportable diagnostics report. No root, no hardware control.",
-    ogTitle: "EXCALIBUR Control Center — read-only hardware telemetry",
+      "A native Qt6 app for CASPER EXCALIBUR laptops on Linux: CPU/GPU temperature, fan RPM, diagnostics, RGB lighting and the power profile behind runtime kill switches. No root.",
+    ogTitle: "EXCALIBUR Control Center — telemetry and RGB lighting",
     ogDescription:
-      "Read-only thermal and cooling telemetry for CASPER EXCALIBUR laptops on Linux.",
+      "Read-only telemetry, RGB lighting and PC mode for CASPER EXCALIBUR laptops on Linux, behind runtime kill switches.",
   },
 
   nav: {

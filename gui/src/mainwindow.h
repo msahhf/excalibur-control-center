@@ -15,6 +15,7 @@ class DiagnosticsPage;
 class SettingsPage;
 class AboutPage;
 class TelemetryModel;
+class UpdateChecker;
 class QSystemTrayIcon;
 class QCloseEvent;
 
@@ -58,6 +59,8 @@ private:
     void pushAllTelemetry();
     void refreshDiagnostics();
     QString pageName(int index) const;
+    void applyUpdateState();
+    void refreshUpdateUi();
 
     // Tray / background lifecycle. Hide/show is an instant swap (hide()/show()),
     // never an animation, and never recreates the window, model or pages.
@@ -73,6 +76,9 @@ private:
     PageContainer *m_pages = nullptr;
 
     TelemetryModel *m_model = nullptr;
+    UpdateChecker *m_updates = nullptr;
+    QString m_latestVersion;
+    QString m_latestUrl;
 
     DashboardPage *m_dashboard = nullptr;
     CoolingPage *m_cooling = nullptr;

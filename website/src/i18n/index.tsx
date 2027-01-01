@@ -9,17 +9,19 @@ import {
 import { en, type Dict } from "./en";
 import { tr } from "./tr";
 import { de } from "./de";
+import { es } from "./es";
 
-export type Locale = "en" | "tr" | "de";
+export type Locale = "en" | "tr" | "de" | "es";
 
 export const LOCALES: { id: Locale; label: string }[] = [
   { id: "en", label: "English" },
   { id: "tr", label: "Türkçe" },
   { id: "de", label: "Deutsch" },
+  { id: "es", label: "Español" },
 ];
 
-export const DICTS: Record<Locale, Dict> = { en, tr, de };
-const SUPPORTED: Locale[] = ["en", "tr", "de"];
+export const DICTS: Record<Locale, Dict> = { en, tr, de, es };
+const SUPPORTED: Locale[] = ["en", "tr", "de", "es"];
 const STORAGE_KEY = "ecc.locale";
 
 /** Saved choice → browser preference → English fallback. */

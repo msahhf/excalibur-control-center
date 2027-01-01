@@ -34,6 +34,8 @@ through **DKMS**, so it is rebuilt automatically for each installed kernel.
 | Diagnostics   | Runtime diagnostics and JSON export                                 |
 | Settings      | Theme (System / Light / Dark), Celsius / Fahrenheit, refresh rate   |
 | Background    | System tray, hide/show, single-instance runtime                     |
+| Languages     | English, Türkçe, Deutsch, Español (applied on restart)              |
+| Updates       | Optional GitHub release check with an in-app "not up to date" banner |
 | Driver        | Integrated read-only `excalibur-wmi` DKMS module                    |
 
 Telemetry is read-only. RGB lighting and the EC power profile are available by

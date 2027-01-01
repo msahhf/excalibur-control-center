@@ -16,6 +16,7 @@
 #include "app/lighting.h"
 #include "app/usersettings.h"
 #include "theme/theme.h"
+#include "util/versioncompare.h"
 #include "util/sensorrange.h"
 #include "util/units.h"
 
@@ -168,6 +169,27 @@ int main()
     // Case-insensitive (trimmed + toLower) as documented by A4.
     CHECK(UserSettings::languageFromString(QStringLiteral("TR")) == Language::Turkish);
     CHECK(UserSettings::languageFromString(QStringLiteral("EN")) == Language::English);
+    // German and Spanish catalogs.
+    CHECK_STR(UserSettings::languageToString(Language::German), "de");
+    CHECK_STR(UserSettings::languageToString(Language::Spanish), "es");
+    CHECK(UserSettings::languageFromString(QStringLiteral("de")) == Language::German);
+    CHECK(UserSettings::languageFromString(QStringLiteral("DE")) == Language::German);
+    CHECK(UserSettings::languageFromString(QStringLiteral("es")) == Language::Spanish);
+    CHECK(UserSettings::languageFromString(QStringLiteral("ES")) == Language::Spanish);
+    CHECK(UserSettings::languageFromString(UserSettings::languageToString(Language::German))
+          == Language::German);
+    CHECK(UserSettings::languageFromString(UserSettings::languageToString(Language::Spanish))
+          == Language::Spanish);
+
+    // --- update version comparison --------------------------------------------
+    CHECK(compareVersionStrings(QStringLiteral("0.6.0"), QStringLiteral("0.6.0")) == 0);
+    CHECK(compareVersionStrings(QStringLiteral("v0.6.1"), QStringLiteral("0.6.0")) > 0);
+    CHECK(compareVersionStrings(QStringLiteral("0.6.0"), QStringLiteral("0.6.1")) < 0);
+    CHECK(compareVersionStrings(QStringLiteral("0.10.0"), QStringLiteral("0.9.9")) > 0);
+    CHECK(compareVersionStrings(QStringLiteral("1.0"), QStringLiteral("1.0.0")) == 0);
+    CHECK(compareVersionStrings(QStringLiteral("1.0.0-rc1"), QStringLiteral("1.0.0")) < 0);
+    CHECK(compareVersionStrings(QStringLiteral("1.0.0"), QStringLiteral("1.0.0-rc1")) > 0);
+    CHECK(compareVersionStrings(QString(), QStringLiteral("0.0.1")) < 0);
 
     // --- refresh interval validation ------------------------------------------
     CHECK(UserSettings::refreshOptions() == QVector<int>({1000, 2000, 5000, 10000}));

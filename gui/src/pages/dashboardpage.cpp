@@ -1,12 +1,20 @@
 #include "dashboardpage.h"
 
 #include "app/usersettings.h"
+#include "app/version.h"
 #include "components/emptystate.h"
 #include "components/hardwaremodule.h"
 #include "components/herostatus.h"
 #include "components/thermalpanel.h"
 #include "pageutils.h"
+#include "components/actionbutton.h"
+#include "components/surfacepanel.h"
 #include "theme/theme.h"
+
+#include <QDesktopServices>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QUrl>
 
 #include <QGraphicsOpacityEffect>
 #include <QPropertyAnimation>
@@ -100,6 +108,35 @@ DashboardPage::DashboardPage(QWidget *parent)
     m_body->setSpacing(Theme::Space::L);
     root->addLayout(m_body, 1);
 
+    // Update banner (hidden unless a newer release is known).
+    m_updateBanner = new QWidget;
+    {
+        auto *panel = new SurfacePanel(m_updateBanner);
+        auto *h = new QHBoxLayout(m_updateBanner);
+        h->setContentsMargins(0, 0, 0, 0);
+        auto *row = new QHBoxLayout(panel);
+        row->setContentsMargins(Theme::Space::L, Theme::Space::S, Theme::Space::S,
+                                Theme::Space::S);
+        row->setSpacing(Theme::Space::M);
+        auto *dot = new QLabel(QStringLiteral("\u25CF"));
+        PageUtils::colorLabel(dot, Theme::warning());
+        m_updateText = new QLabel;
+        m_updateText->setWordWrap(true);
+        m_updateText->setFont(Theme::font(10, QFont::Medium));
+        PageUtils::colorLabel(m_updateText, Theme::textPrimary());
+        auto *open = new ActionButton(tr("Open release page"));
+        connect(open, &ActionButton::clicked, this, [this]() {
+            if (!m_updateUrl.isEmpty())
+                QDesktopServices::openUrl(QUrl(m_updateUrl));
+        });
+        row->addWidget(dot, 0, Qt::AlignVCenter);
+        row->addWidget(m_updateText, 1, Qt::AlignVCenter);
+        row->addWidget(open, 0, Qt::AlignVCenter);
+        h->addWidget(panel);
+        m_updateBanner->setVisible(false);
+        m_body->addWidget(m_updateBanner);
+    }
+
     // Hero state first (always visible).
     m_hero = new HeroStatus;
     m_body->addWidget(m_hero);
@@ -131,6 +168,21 @@ DashboardPage::DashboardPage(QWidget *parent)
     m_stack->addWidget(m_content);
     m_stack->addWidget(m_empty);
     m_body->addWidget(m_stack, 1);
+}
+
+void DashboardPage::setAvailableUpdate(const QString &version, const QString &url)
+{
+    if (!m_updateBanner || !m_updateText)
+        return;
+    if (version.isEmpty()) {
+        m_updateBanner->setVisible(false);
+        m_updateUrl.clear();
+        return;
+    }
+    m_updateUrl = url;
+    m_updateText->setText(tr("Your version is not up to date: v%1 is available (you have v%2).")
+                              .arg(version, QString::fromLatin1(AppVersion::string())));
+    m_updateBanner->setVisible(true);
 }
 
 void DashboardPage::playIntro()

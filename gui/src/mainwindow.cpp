@@ -4,6 +4,9 @@
 #include "app/diagnostics.h"
 #include "app/telemetrymodel.h"
 #include "app/usersettings.h"
+#include "app/updatechecker.h"
+#include "app/version.h"
+#include "util/versioncompare.h"
 #include "navigation/pagecontainer.h"
 #include "navigation/sidebar.h"
 #include "pages/aboutpage.h"
@@ -30,6 +33,7 @@
 #include <QShowEvent>
 #include <QStyleHints>
 #include <QSystemTrayIcon>
+#include <QDateTime>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -77,6 +81,60 @@ MainWindow::MainWindow(QWidget *parent)
 #endif
 
     m_model->start(us.refreshMs());
+
+    // Update check: read-only metadata request, user can disable it; disabled
+    // entirely in tests/CI through EXCALIBUR_NO_UPDATE_CHECK.
+    m_updates = new UpdateChecker(this);
+    connect(m_updates, &UpdateChecker::updateAvailable, this,
+            [this](const QString &latest, const QString &, const QString &url) {
+                m_latestVersion = latest;
+                m_latestUrl = url;
+                refreshUpdateUi();
+            });
+    connect(m_updates, &UpdateChecker::upToDate, this, [this](const QString &) {
+        m_latestVersion.clear();
+        m_latestUrl.clear();
+        refreshUpdateUi();
+        if (m_settingsPage)
+            m_settingsPage->setUpdateStatus(tr("You are running the latest version (v%1).")
+                                                .arg(QString::fromLatin1(AppVersion::string())));
+    });
+    connect(m_updates, &UpdateChecker::failed, this, [this](const QString &reason) {
+        if (m_settingsPage)
+            m_settingsPage->setUpdateStatus(
+                tr("Update check failed: %1").arg(reason), true);
+    });
+
+    m_latestVersion = us.latestVersion();
+    m_latestUrl = QStringLiteral("https://github.com/msahhf/excalibur-control-center/releases/latest");
+    if (compareVersionStrings(m_latestVersion, QString::fromLatin1(AppVersion::string())) <= 0)
+        m_latestVersion.clear();
+    refreshUpdateUi();
+    QTimer::singleShot(1500, this, [this]() {
+        if (m_updates)
+            m_updates->check(false);
+    });
+}
+
+void MainWindow::applyUpdateState()
+{
+    if (m_dashboard) {
+        const bool newer = !m_latestVersion.isEmpty()
+                           && compareVersionStrings(m_latestVersion,
+                                                    QString::fromLatin1(AppVersion::string())) > 0;
+        m_dashboard->setAvailableUpdate(newer ? m_latestVersion : QString(), m_latestUrl);
+    }
+    if (m_settingsPage && !m_latestVersion.isEmpty()
+        && compareVersionStrings(m_latestVersion, QString::fromLatin1(AppVersion::string())) > 0) {
+        m_settingsPage->setUpdateStatus(
+            tr("Your version is not up to date: v%1 is available (you have v%2).")
+                .arg(m_latestVersion, QString::fromLatin1(AppVersion::string())));
+    }
+}
+
+void MainWindow::refreshUpdateUi()
+{
+    applyUpdateState();
 }
 
 void MainWindow::applyThemeTokens()
@@ -152,6 +210,11 @@ void MainWindow::installCentral()
     m_sidebar->addBottomItem(tr("About"), Sidebar::Icon::About);
 
     connect(m_sidebar, &Sidebar::pageSelected, this, &MainWindow::gotoPage);
+    connect(m_settingsPage, &SettingsPage::checkUpdatesRequested, this, [this]() {
+        if (m_updates)
+            m_updates->check(true);
+    });
+    applyUpdateState();
 
     // Telemetry: single source of truth; pages receive snapshots, never sysfs.
     connect(m_model, &TelemetryModel::updated, m_dashboard, &DashboardPage::setSnapshot);

@@ -7,8 +7,10 @@
 #include "theme/theme.h"
 #include "util/units.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QGridLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
@@ -41,7 +43,7 @@ QComboBox *makeSelector(QWidget *parent)
 SettingsPage::SettingsPage(QWidget *parent)
     : QWidget(parent)
 {
-    auto *root = PageUtils::makeCenteredColumn(this, 720);
+    auto *root = PageUtils::makeCenteredColumn(this);
 
     root->addWidget(PageUtils::pageHeader(
         tr("SYSTEM"), tr("Settings"),
@@ -81,6 +83,8 @@ SettingsPage::SettingsPage(QWidget *parent)
     m_language->addItem(tr("System"), int(UserSettings::Language::System));
     m_language->addItem(QStringLiteral("English"), int(UserSettings::Language::English));
     m_language->addItem(QStringLiteral("Türkçe"), int(UserSettings::Language::Turkish));
+    m_language->addItem(QStringLiteral("Deutsch"), int(UserSettings::Language::German));
+    m_language->addItem(QStringLiteral("Español"), int(UserSettings::Language::Spanish));
     // The caption is a separate QLabel, so the combo needs its own accessible
     // name to be announced by assistive technology.
     m_language->setAccessibleName(tr("Language"));
@@ -127,6 +131,46 @@ SettingsPage::SettingsPage(QWidget *parent)
     gv->addWidget(surface);
     root->addWidget(group);
 
+    // --- Updates -----------------------------------------------------------
+    {
+        auto *upTitle = PageUtils::label(tr("UPDATES"));
+        auto *upPanel = new SurfacePanel;
+        auto *uv = new QVBoxLayout(upPanel);
+        uv->setContentsMargins(Theme::Space::XL, Theme::Space::M, Theme::Space::XL,
+                               Theme::Space::M);
+        uv->setSpacing(Theme::Space::S);
+
+        auto *row = new QHBoxLayout;
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(Theme::Space::M);
+        m_updates = new QCheckBox(tr("Check for updates automatically"));
+        m_updates->setFont(Theme::font(11, QFont::Normal));
+        {
+            QPalette p = m_updates->palette();
+            p.setColor(QPalette::WindowText, Theme::textSecondary());
+            m_updates->setPalette(p);
+        }
+        m_checkNow = new ActionButton(tr("Check now"));
+        row->addWidget(m_updates, 1, Qt::AlignVCenter);
+        row->addWidget(m_checkNow, 0, Qt::AlignVCenter);
+        uv->addLayout(row);
+
+        m_updateStatus = new QLabel;
+        m_updateStatus->setWordWrap(true);
+        m_updateStatus->setFont(Theme::font(10, QFont::Normal));
+        PageUtils::colorLabel(m_updateStatus, Theme::textMuted());
+        m_updateStatus->setText(tr("The update check only reads the public release metadata on GitHub."));
+        uv->addWidget(m_updateStatus);
+
+        auto *upGroup = new QWidget;
+        auto *ugv = new QVBoxLayout(upGroup);
+        ugv->setContentsMargins(0, 0, 0, 0);
+        ugv->setSpacing(Theme::Space::S);
+        ugv->addWidget(upTitle);
+        ugv->addWidget(upPanel);
+        root->addWidget(upGroup);
+    }
+
     m_reset = new ActionButton(tr("Reset to Defaults"));
     root->addWidget(m_reset, 0, Qt::AlignLeft);
     root->addStretch(1);
@@ -138,6 +182,13 @@ SettingsPage::SettingsPage(QWidget *parent)
     connect(m_reset, &ActionButton::clicked, this, [this]() {
         UserSettings::instance().resetToDefaults();
         syncFromSettings();
+    });
+    connect(m_updates, &QCheckBox::toggled, this, [](bool on) {
+        UserSettings::instance().setCheckUpdates(on);
+    });
+    connect(m_checkNow, &ActionButton::clicked, this, [this]() {
+        setUpdateStatus(tr("Checking for updates\u2026"));
+        emit checkUpdatesRequested();
     });
 
     // Reflect external changes (reset, another surface) without loops.
@@ -167,6 +218,18 @@ void SettingsPage::syncFromSettings()
     // differs from the one this page (i.e. this run) was built with. Going back
     // to the original value hides it again, so it never lies.
     m_languageHint->setVisible(us.language() != m_startLanguage);
+    {
+        const QSignalBlocker b(m_updates);
+        m_updates->setChecked(us.checkUpdates());
+    }
+}
+
+void SettingsPage::setUpdateStatus(const QString &text, bool isError)
+{
+    if (!m_updateStatus)
+        return;
+    m_updateStatus->setText(text);
+    PageUtils::colorLabel(m_updateStatus, isError ? Theme::warning() : Theme::textMuted());
 }
 
 void SettingsPage::onLanguageIndex(int index)

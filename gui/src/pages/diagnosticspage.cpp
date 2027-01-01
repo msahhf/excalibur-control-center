@@ -121,7 +121,7 @@ DiagnosticsPage::DiagnosticsPage(QWidget *parent)
     scroll->setFrameShape(QFrame::NoFrame);
 
     auto *content = new QWidget;
-    auto *root = PageUtils::makeCenteredColumn(content, 780);
+    auto *root = PageUtils::makeCenteredColumn(content);
 
     root->addWidget(PageUtils::pageHeader(
         tr("SYSTEM"), tr("Diagnostics"),
