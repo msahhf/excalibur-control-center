@@ -12,7 +12,7 @@
 AboutPage::AboutPage(QWidget *parent)
     : QWidget(parent)
 {
-    auto *root = PageUtils::makeCenteredColumn(this, 720);
+    auto *root = PageUtils::makeCenteredColumn(this);
 
     root->addWidget(PageUtils::pageHeader(
         tr("ABOUT"), tr("About"),

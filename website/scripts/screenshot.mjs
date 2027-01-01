@@ -576,7 +576,7 @@ try {
     await page.waitForTimeout(300);
     eq(await page.evaluate(() => document.documentElement.lang), "tr", "detection: tr-TR browser → Turkish by default");
     const title = await page.title();
-    if (/salt okunur/i.test(title)) ok("detection: Turkish title applied");
+    if (/dizüstüler için|telemetri/i.test(title)) ok("detection: Turkish title applied");
     else fail(`detection: title not Turkish ("${title}")`);
     await ctx.close();
   }

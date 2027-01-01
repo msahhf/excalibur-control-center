@@ -2,11 +2,11 @@ import type { Dict } from "./en";
 
 export const tr: Dict = {
   meta: {
-    title: "EXCALIBUR Control Center — EXCALIBUR dizüstüler için salt okunur telemetri",
+    title: "EXCALIBUR Control Center — EXCALIBUR dizüstüler için telemetri ve LED",
     description:
-      "CASPER EXCALIBUR dizüstüleri için Linux'ta çalışan, Qt6 ile yazılmış salt okunur telemetri uygulaması: CPU/GPU sıcaklığı, fan devri, sistem bilgileri ve dışa aktarılabilir tanılama raporu. Root yok, donanım kontrolü yok.",
-    ogTitle: "EXCALIBUR Control Center — salt okunur donanım telemetrisi",
-    ogDescription: "CASPER EXCALIBUR dizüstüleri için Linux'ta salt okunur sıcaklık ve soğutma telemetrisi.",
+      "CASPER EXCALIBUR dizüstüleri için Qt6 tabanlı yerel uygulama: CPU/GPU sıcaklığı, fan devri, tanılama, RGB aydınlatma ve güç profili çalışma anındaki kill switch'lerle. Root gerekmez.",
+    ogTitle: "EXCALIBUR Control Center — telemetri ve RGB aydınlatma",
+    ogDescription: "CASPER EXCALIBUR dizüstüleri için Linux'ta salt okunur telemetri, RGB aydınlatma ve PC modu; kill switch'ler altında.",
   },
 
   nav: {

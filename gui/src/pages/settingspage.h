@@ -4,6 +4,7 @@
 
 #include <QWidget>
 
+class QCheckBox;
 class QComboBox;
 class QLabel;
 class ActionButton;
@@ -23,6 +24,12 @@ class SettingsPage : public QWidget
 public:
     explicit SettingsPage(QWidget *parent = nullptr);
 
+    // Outcome of an update check shown under the Settings "Updates" row.
+    void setUpdateStatus(const QString &text, bool isError = false);
+
+signals:
+    void checkUpdatesRequested();
+
 private:
     void syncFromSettings();
     void onThemeIndex(int index);
@@ -34,6 +41,9 @@ private:
     QComboBox *m_theme = nullptr;
     QComboBox *m_unit = nullptr;
     QComboBox *m_refresh = nullptr;
+    QCheckBox *m_updates = nullptr;
+    QLabel *m_updateStatus = nullptr;
+    ActionButton *m_checkNow = nullptr;
     QLabel *m_languageHint = nullptr;
     ActionButton *m_reset = nullptr;
 

@@ -232,7 +232,7 @@
 <context>
     <name>DashboardPage</name>
     <message>
-        <location filename="../src/pages/dashboardpage.cpp" line="+95"/>
+        <location filename="../src/pages/dashboardpage.cpp" line="+103"/>
         <source>Dashboard</source>
         <translation>Gösterge paneli</translation>
     </message>
@@ -247,7 +247,12 @@
         <translation>Sistem durumu ve donanım telemetrisi tek bakışta.</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+23"/>
+        <source>Open release page</source>
+        <translation>Sürüm sayfasını aç</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Waiting for hardware</source>
         <translation>Donanım bekleniyor</translation>
     </message>
@@ -255,6 +260,11 @@
         <location line="+1"/>
         <source>Load the excalibur_wmi driver to enable hardware telemetry. This screen updates automatically when the device appears.</source>
         <translation>Donanım telemetrisini etkinleştirmek için excalibur_wmi sürücüsünü yükleyin. Cihaz göründüğünde bu ekran kendiliğinden güncellenir.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Your version is not up to date: v%1 is available (you have v%2).</source>
+        <translation>Sürümünüz güncel değil: v%1 mevcut (sizde v%2 var).</translation>
     </message>
 </context>
 <context>
@@ -1128,65 +1138,80 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+142"/>
+        <location filename="../src/mainwindow.cpp" line="+99"/>
+        <source>You are running the latest version (v%1).</source>
+        <translation>En güncel sürümü kullanıyorsunuz (v%1).</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Update check failed: %1</source>
+        <translation>Güncelleme denetimi başarısız: %1</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Your version is not up to date: v%1 is available (you have v%2).</source>
+        <translation>Sürümünüz güncel değil: v%1 mevcut (sizde v%2 var).</translation>
+    </message>
+    <message>
+        <location line="+70"/>
         <source>MONITOR</source>
         <translation>İZLEME</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+102"/>
+        <location line="+107"/>
         <source>Dashboard</source>
         <translation>Gösterge paneli</translation>
     </message>
     <message>
-        <location line="-101"/>
-        <location line="+102"/>
+        <location line="-106"/>
+        <location line="+107"/>
         <source>Cooling</source>
         <translation>Soğutma</translation>
     </message>
     <message>
-        <location line="-101"/>
+        <location line="-106"/>
         <source>CONTROL</source>
         <translation>KONTROL</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+101"/>
+        <location line="+106"/>
         <source>PC mode</source>
         <translation>PC modu</translation>
     </message>
     <message>
-        <location line="-100"/>
-        <location line="+101"/>
+        <location line="-105"/>
+        <location line="+106"/>
         <source>Lighting</source>
         <translation>Aydınlatma</translation>
     </message>
     <message>
-        <location line="-100"/>
+        <location line="-105"/>
         <source>SYSTEM</source>
         <translation>SİSTEM</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+100"/>
+        <location line="+105"/>
         <source>Device</source>
         <translation>Cihaz</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+100"/>
+        <location line="-104"/>
+        <location line="+105"/>
         <source>Diagnostics</source>
         <translation>Tanılama</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+100"/>
+        <location line="-104"/>
+        <location line="+105"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+100"/>
+        <location line="-104"/>
+        <location line="+105"/>
         <source>About</source>
         <translation>Hakkında</translation>
     </message>
@@ -1380,7 +1405,7 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/pages/settingspage.cpp" line="+47"/>
+        <location filename="../src/pages/settingspage.cpp" line="+49"/>
         <source>Settings</source>
         <translation>Ayarlar</translation>
     </message>
@@ -1457,9 +1482,34 @@
         <translation>Yeni dil, uygulamayı bir sonraki açışınızda geçerli olacak.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
+        <source>UPDATES</source>
+        <translation>GÜNCELLEMELER</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Check for updates automatically</source>
+        <translation>Güncellemeleri otomatik denetle</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Check now</source>
+        <translation>Şimdi denetle</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The update check only reads the public release metadata on GitHub.</source>
+        <translation>Güncelleme denetimi yalnızca GitHub’daki genel sürüm üst verilerini okur.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Reset to Defaults</source>
         <translation>Varsayılanlara dön</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Checking for updates…</source>
+        <translation>Güncellemeler denetleniyor…</translation>
     </message>
 </context>
 <context>
@@ -1530,6 +1580,15 @@
         <location line="+1"/>
         <source>GPU</source>
         <translation>GPU</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateChecker</name>
+    <message>
+        <location filename="../src/app/updatechecker.cpp" line="+84"/>
+        <location line="+7"/>
+        <source>Invalid update response</source>
+        <translation>Geçersiz güncelleme yanıtı</translation>
     </message>
 </context>
 </TS>

@@ -8,6 +8,9 @@ constexpr char kKeyUnit[] = "temperatureUnit";
 constexpr char kKeyRefresh[] = "refreshIntervalMs";
 constexpr char kKeyLanguage[] = "language";
 constexpr char kKeyLastRgb[] = "lighting/lastCommand";
+constexpr char kKeyCheckUpdates[] = "updates/enabled";
+constexpr char kKeyLastCheck[] = "updates/lastCheckMs";
+constexpr char kKeyLatestVersion[] = "updates/latestVersion";
 } // namespace
 
 UserSettings &UserSettings::instance()
@@ -39,6 +42,35 @@ void UserSettings::load()
         m_settings.value(kKeyLanguage, languageToString(Language::System)).toString());
 
     m_lastRgb = m_settings.value(kKeyLastRgb, QString()).toString();
+
+    m_checkUpdates = m_settings.value(kKeyCheckUpdates, true).toBool();
+    m_lastUpdateCheckMs = m_settings.value(kKeyLastCheck, 0).toLongLong();
+    m_latestVersion = m_settings.value(kKeyLatestVersion, QString()).toString();
+}
+
+void UserSettings::setCheckUpdates(bool enabled)
+{
+    if (m_checkUpdates == enabled)
+        return;
+    m_checkUpdates = enabled;
+    m_settings.setValue(kKeyCheckUpdates, enabled);
+    m_settings.sync();
+}
+
+void UserSettings::setLastUpdateCheckMs(qint64 ms)
+{
+    m_lastUpdateCheckMs = ms;
+    m_settings.setValue(kKeyLastCheck, ms);
+    m_settings.sync();
+}
+
+void UserSettings::setLatestVersion(const QString &v)
+{
+    if (m_latestVersion == v)
+        return;
+    m_latestVersion = v;
+    m_settings.setValue(kKeyLatestVersion, v);
+    m_settings.sync();
 }
 
 void UserSettings::setLightingLastCommand(const QString &line)
@@ -105,6 +137,9 @@ void UserSettings::resetToDefaults()
     setRefreshMs(kDefaultRefreshMs);
     setLanguage(Language::System);
     setLightingLastCommand(QString());
+    setCheckUpdates(true);
+    setLastUpdateCheckMs(0);
+    setLatestVersion(QString());
 }
 
 UserSettings::AppTheme UserSettings::themeFromString(const QString &s)
@@ -145,6 +180,10 @@ UserSettings::Language UserSettings::languageFromString(const QString &s)
         return Language::English;
     if (v == QLatin1String("tr"))
         return Language::Turkish;
+    if (v == QLatin1String("de"))
+        return Language::German;
+    if (v == QLatin1String("es"))
+        return Language::Spanish;
     return Language::System; // default / invalid
 }
 
@@ -153,6 +192,8 @@ QString UserSettings::languageToString(Language language)
     switch (language) {
     case Language::English: return QStringLiteral("en");
     case Language::Turkish: return QStringLiteral("tr");
+    case Language::German: return QStringLiteral("de");
+    case Language::Spanish: return QStringLiteral("es");
     case Language::System: break;
     }
     return QStringLiteral("system");

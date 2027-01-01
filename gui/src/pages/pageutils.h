@@ -16,7 +16,7 @@ namespace PageUtils {
 // Default maximum content width. Keeps labels and values from drifting apart on
 // very wide windows; the content column stays centered with the same padding on
 // every page.
-constexpr int kMaxContentWidth = 880;
+constexpr int kMaxContentWidth = 980;
 
 // Sets up `page` with a single centered content column (max `maxWidth`) and
 // returns the inner vertical layout to add page content to. All pages use this

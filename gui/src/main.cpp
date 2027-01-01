@@ -423,23 +423,52 @@ int main(int argc, char **argv)
     // gui/CMakeLists.txt), so there is no filesystem path to install.
     // The persisted "language" preference (UserSettings) decides, with the A1
     // auto-detection as the "system" fallback:
-    //   Turkish  -> load the tr catalog (always with a Turkish QLocale, so an
-    //               explicit choice also works on an English system);
     //   English  -> install nothing, the source strings already are the UI;
-    //   System   -> Turkish only when the OS locale is Turkish.
+    //   Türkçe / Deutsch / Español -> load that catalog with the matching
+    //               QLocale (an explicit choice works on any system locale);
+    //   System   -> the OS locale's catalog when one exists (tr/de/es),
+    //               otherwise the English source strings.
     // qtbase's own catalogs (QMessageBox/QFileDialog) are A8 scope.
     const UserSettings::Language prefLang = UserSettings::instance().language();
-    const bool wantTurkish =
-        prefLang == UserSettings::Language::Turkish
-        || (prefLang == UserSettings::Language::System
-            && QLocale::system().language() == QLocale::Turkish);
-    const QLocale locale =
-        prefLang == UserSettings::Language::Turkish ? QLocale(QLocale::Turkish) : QLocale::system();
+    // Resolve the UI locale: an explicit choice wins; "System" follows the OS
+    // locale (Turkish / German / Spanish get a catalog, everything else uses
+    // the English source strings).
+    QLocale systemLocale = QLocale::system();
+    QLocale uiLocale = systemLocale;
+    bool wantCatalog = false;
+    switch (prefLang) {
+    case UserSettings::Language::English:
+        uiLocale = QLocale(QLocale::English);
+        break;
+    case UserSettings::Language::Turkish:
+        uiLocale = QLocale(QLocale::Turkish);
+        break;
+    case UserSettings::Language::German:
+        uiLocale = QLocale(QLocale::German);
+        break;
+    case UserSettings::Language::Spanish:
+        uiLocale = QLocale(QLocale::Spanish);
+        break;
+    case UserSettings::Language::System:
+        switch (systemLocale.language()) {
+        case QLocale::Turkish:
+        case QLocale::German:
+        case QLocale::Spanish:
+            wantCatalog = true;
+            break;
+        default:
+            break;
+        }
+        break;
+    }
+    if (prefLang != UserSettings::Language::System && prefLang != UserSettings::Language::English)
+        wantCatalog = true;
     QTranslator appTranslator;
-    if (wantTurkish
-        && appTranslator.load(locale, QStringLiteral("excalibur-control-center"),
+    if (wantCatalog
+        && appTranslator.load(uiLocale, QStringLiteral("excalibur-control-center"),
                               QStringLiteral("_"), QStringLiteral(":/i18n"))) {
         app.installTranslator(&appTranslator);
+        QLocale::setDefault(uiLocale);
     }
 
 #ifdef EXCALIBUR_DEV_HOOKS

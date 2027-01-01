@@ -14,6 +14,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 export QT_QPA_PLATFORM=offscreen
+export EXCALIBUR_NO_UPDATE_CHECK=1
 export LC_ALL=C
 export LANG=C
 export XDG_CONFIG_HOME="$WORK/config"

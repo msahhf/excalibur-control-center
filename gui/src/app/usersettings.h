@@ -24,7 +24,7 @@ public:
     // UI language preference. Not a tr()-able value anywhere: the enum is the
     // in-memory form, languageToString() the on-disk form ("system"|"en"|"tr")
     // and the combo shows endonyms (English / Türkçe) that never get translated.
-    enum class Language { System, English, Turkish };
+    enum class Language { System, English, Turkish, German, Spanish };
 
     static constexpr int kDefaultRefreshMs = 2000;
 
@@ -53,6 +53,14 @@ public:
     QString lightingLastCommand() const { return m_lastRgb; }
     void setLightingLastCommand(const QString &line);
 
+    // Update notification preferences and the cached result of the last check.
+    bool checkUpdates() const { return m_checkUpdates; }
+    void setCheckUpdates(bool enabled);
+    qint64 lastUpdateCheckMs() const { return m_lastUpdateCheckMs; }
+    void setLastUpdateCheckMs(qint64 ms);
+    QString latestVersion() const { return m_latestVersion; }
+    void setLatestVersion(const QString &v);
+
     // Parsing / validation, shared by the QSettings loader and the dev hooks.
     static AppTheme themeFromString(const QString &s);
     static Units::TemperatureUnit tempUnitFromString(const QString &s);
@@ -80,4 +88,7 @@ private:
     int m_refreshMs = kDefaultRefreshMs;
     Language m_language = Language::System;
     QString m_lastRgb;
+    bool m_checkUpdates = true;
+    qint64 m_lastUpdateCheckMs = 0;
+    QString m_latestVersion;
 };

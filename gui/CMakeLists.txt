@@ -15,7 +15,7 @@ include(GNUInstallDirs)
 
 # LinguistTools provides lupdate/lrelease and the qt_add_translations function
 # (new build dependency, tracked by the plan's A1 step).
-find_package(Qt6 REQUIRED COMPONENTS Widgets Gui LinguistTools)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Gui LinguistTools Network)
 
 # Dev-only CLI hooks (--once, --screenshot, --shot-delay, --page, --size).
 # OFF by default so a normal build ships no dev hooks. Developers and automated
@@ -49,6 +49,9 @@ add_executable(excalibur-control-center
     src/app/version.h
     src/app/identity.h
     src/app/lighting.h
+    src/app/updatechecker.h
+    src/app/updatechecker.cpp
+    src/util/versioncompare.h
     src/components/animatednumber.cpp
     src/components/animatednumber.h
     src/components/actionbutton.cpp
@@ -95,7 +98,7 @@ add_executable(excalibur-control-center
 
 target_include_directories(excalibur-control-center PRIVATE src)
 
-target_link_libraries(excalibur-control-center PRIVATE Qt6::Widgets)
+target_link_libraries(excalibur-control-center PRIVATE Qt6::Widgets Qt6::Network)
 
 # --- Translations (i18n) -----------------------------------------------------
 # .ts sources are committed (gui/i18n/); lrelease compiles them to .qm and
@@ -113,7 +116,10 @@ target_link_libraries(excalibur-control-center PRIVATE Qt6::Widgets)
 # Qt 6.7, where the call below still works via automatic source collection.
 # Both lines of Qt end up embedding the compiled .qm under :/i18n.
 qt_add_translations(excalibur-control-center
-    TS_FILES i18n/excalibur-control-center_tr.ts)
+    TS_FILES
+        i18n/excalibur-control-center_tr.ts
+        i18n/excalibur-control-center_de.ts
+        i18n/excalibur-control-center_es.ts)
 
 target_compile_options(excalibur-control-center PRIVATE -Wall -Wextra)
 

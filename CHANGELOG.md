@@ -10,6 +10,18 @@ read-only.
 
 ### Added
 
+- **Update notification.** The app checks the public GitHub release metadata
+  (one unauthenticated `releases/latest` request, disabled with
+  `EXCALIBUR_NO_UPDATE_CHECK` or the Settings toggle). When a newer version
+  exists, the Dashboard shows a "Your version is not up to date" banner with an
+  **Open release page** button, and Settings shows the status plus
+  **Check now**. The last result is cached locally.
+- **German and Spanish localisation.** The GUI catalog now covers English (source),
+  Türkçe, Deutsch and Español (292 messages each, 0 unfinished); the website adds
+  a Spanish locale next to EN/TR/DE.
+- **Consistent page layout.** Every page uses the same 980 px content column and
+  the shared header (accent rule + eyebrow + title + subtitle), so titles,
+  fields and panels line up across pages.
 - **Safe writes: PC mode page and Lighting page.** The driver has two
   independent write gates (`power_write`, `rgb_write`; `0` off, `1` single-shot
   with automatic disarm, `2` session; runtime kill switch via `echo 0`).
